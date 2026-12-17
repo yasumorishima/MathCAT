@@ -1999,16 +1999,31 @@ fn chemical_arrows() -> Result<()> {
     return Ok(());
 }
 
-/// ⇄ and ⇆ are the reversible-reaction arrows of Japanese chemistry textbooks. With the
-/// chemical-arrow-operator intent, the rule had no branch for them and fell through to its children,
-/// so the whole expression failed to speak. They now read like ⇌: A と平衡にある B.
+/// src/chemistry.rs treats ⇋ ⇄ ⇆ ⥂ ⥃ ⥄ as equilibrium arrows, but the ja chemical-arrow-operator rule only
+/// had ⇌ and the 🣑 🣒 🣓 arrows, so for the others it fell through to its children and the whole expression
+/// failed to speak. ⇋ ⥂ ⥄ are recognized in a plain equation, so this happened without any intent;
+/// ⇄ ⇆ ⥃ only with the intent. ⇋ ⇄ ⇆ now read like ⇌, ⥂ (long arrow to the right) like 🣒,
+/// and ⥄ ⥃ (long arrow to the left) like 🣓.
 #[test]
-fn chemical_arrows_reversible() -> Result<()> {
+fn chemical_arrows_equilibrium() -> Result<()> {
     for (arrow, expected) in [
+        ("&#x21CB;", "おおもじ エー, と平衡にある, おおもじ b"),
         ("&#x21C4;", "おおもじ エー, と平衡にある, おおもじ b"),
         ("&#x21C6;", "おおもじ エー, と平衡にある, おおもじ b"),
+        ("&#x2942;", "おおもじ エー, と右に偏った平衡にある, おおもじ b"),
+        ("&#x2944;", "おおもじ エー, と左に偏った平衡にある, おおもじ b"),
+        ("&#x2943;", "おおもじ エー, と左に偏った平衡にある, おおもじ b"),
     ] {
         let expr = format!("<math><mrow><mi>A</mi><mo intent='chemical-arrow-operator'>{arrow}</mo><mi>B</mi></mrow></math>");
+        test_prefs("ja", "SimpleSpeak", vec![("Verbosity", "Verbose")], &expr, expected)?;
+    }
+    for (arrow, expected) in [
+        ("&#x21CB;", "2, おおもじ h; おおもじ c l; プラス, 2 おおもじ n エー; と平衡にある; 2, おおもじ n エー; おおもじ c l; プラス, おおもじ h, 下付き文字 2"),
+        ("&#x2942;", "2, おおもじ h; おおもじ c l; プラス, 2 おおもじ n エー; と右に偏った平衡にある; 2, おおもじ n エー; おおもじ c l; プラス, おおもじ h, 下付き文字 2"),
+        ("&#x2944;", "2, おおもじ h; おおもじ c l; プラス, 2 おおもじ n エー; と左に偏った平衡にある; 2, おおもじ n エー; おおもじ c l; プラス, おおもじ h, 下付き文字 2"),
+    ] {
+        let expr = format!("<math><mrow><mn>2</mn><mi>H</mi><mi>Cl</mi><mo>+</mo><mn>2</mn><mtext>Na</mtext>
+            <mo>{arrow}</mo><mn>2</mn><mtext>Na</mtext><mi>Cl</mi><mo>+</mo><msub><mi>H</mi><mn>2</mn></msub></mrow></math>");
         test_prefs("ja", "SimpleSpeak", vec![("Verbosity", "Verbose")], &expr, expected)?;
     }
     return Ok(());
