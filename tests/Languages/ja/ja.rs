@@ -1095,6 +1095,27 @@ fn trig_name_spelling_variants() -> Result<()> {
     return Ok(());
 }
 
+/// ctg, cotg, arctg, arcctg and arccotg are the cot and arctan spellings used in Russian and
+/// Spanish texts (tg already read as タンジェント). They were spoken as English text ("arctg オブ x"),
+/// which Open JTalk spells out letter by letter; they now read the same as cot, arctan and arccot.
+/// As with cotan, ClearSpeak says オブ after ctg and cotg, because they are not in ClearSpeakTrigFunctionNames.
+#[test]
+fn trig_names_with_tg() -> Result<()> {
+    for (name, clear_speak, simple_speak, terse) in [
+        ("ctg", "コタンジェント, オブ x", "コタンジェント, オブ x", "コタンジェント, x"),
+        ("cotg", "コタンジェント, オブ x", "コタンジェント, オブ x", "コタンジェント, x"),
+        ("arctg", "逆正接 オブ x", "逆正接 オブ x", "アークタンジェント, x"),
+        ("arcctg", "逆余接 オブ x", "逆余接 オブ x", "アークコタンジェント, x"),
+        ("arccotg", "逆余接 オブ x", "逆余接 オブ x", "アークコタンジェント, x"),
+    ] {
+        let expr = format!("<math><mi>{name}</mi><mo>&#x2061;</mo><mi>x</mi></math>");
+        test("ja", "ClearSpeak", &expr, clear_speak)?;
+        test("ja", "SimpleSpeak", &expr, simple_speak)?;
+        test_prefs("ja", "SimpleSpeak", vec![("Verbosity", "Terse")], &expr, terse)?;
+    }
+    return Ok(());
+}
+
 /// Verifies that common lowercase Greek letters use their Japanese names.
 #[test]
 fn greek_letters() -> Result<()> {
@@ -1974,6 +1995,21 @@ fn chemical_arrows() -> Result<()> {
         let expr = format!("<math><mrow><mn>2</mn><mi>H</mi><mi>Cl</mi><mo>+</mo><mn>2</mn><mtext>Na</mtext>
             <mo>{arrow}</mo><mn>2</mn><mtext>Na</mtext><mi>Cl</mi><mo>+</mo><msub><mi>H</mi><mn>2</mn></msub></mrow></math>");
         test_prefs("ja", "SimpleSpeak", vec![("Verbosity", verbosity)], &expr, expected)?;
+    }
+    return Ok(());
+}
+
+/// ⇄ and ⇆ are the reversible-reaction arrows of Japanese chemistry textbooks. With the
+/// chemical-arrow-operator intent, the rule had no branch for them and fell through to its children,
+/// so the whole expression failed to speak. They now read like ⇌: A と平衡にある B.
+#[test]
+fn chemical_arrows_reversible() -> Result<()> {
+    for (arrow, expected) in [
+        ("&#x21C4;", "おおもじ エー, と平衡にある, おおもじ b"),
+        ("&#x21C6;", "おおもじ エー, と平衡にある, おおもじ b"),
+    ] {
+        let expr = format!("<math><mrow><mi>A</mi><mo intent='chemical-arrow-operator'>{arrow}</mo><mi>B</mi></mrow></math>");
+        test_prefs("ja", "SimpleSpeak", vec![("Verbosity", "Verbose")], &expr, expected)?;
     }
     return Ok(());
 }
