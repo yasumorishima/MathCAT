@@ -2683,6 +2683,7 @@ fn us_length_units_squared_and_cubed() -> Result<()> {
         (r#"<math><mn>3</mn><msup><mi intent=":unit">in</mi><mn>3</mn></msup></math>"#, "3 立方インチ"),
         (r#"<math><mn>4</mn><msup><mi intent=":unit">yd</mi><mn>2</mn></msup></math>"#, "4 平方ヤード"),
         (r#"<math><mn>5</mn><msup><mi intent=":unit">mi</mi><mn>2</mn></msup></math>"#, "5 平方マイル"),
+        (r#"<math><mn>5</mn><mi intent=":unit">lb</mi><mo>/</mo><msup><mi intent=":unit">ft</mi><mn>2</mn></msup></math>"#, "5, ポンド 毎 平方フィート"),
         (r#"<math><mn>2</mn><msup><mi intent=":unit">lb</mi><mn>2</mn></msup></math>"#, "2 ポンド の 2 乗"),
         (r#"<math><mn>2</mn><msup><mi intent=":unit">ft</mi><mn>4</mn></msup></math>"#, "2 フィート の 4 乗"),
     ] {
