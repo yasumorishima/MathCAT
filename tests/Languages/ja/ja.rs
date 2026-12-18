@@ -1095,7 +1095,7 @@ fn trig_name_spelling_variants() -> Result<()> {
     return Ok(());
 }
 
-/// ctg, cotg, arctg, arcctg and arccotg are the cot and arctan spellings used in Russian and
+/// ctg, cotg, arctg, arcctg and arccotg are the cot, arctan and arccot spellings used in Russian and
 /// Spanish texts (tg already read as タンジェント). They were spoken as English text ("arctg オブ x"),
 /// which Open JTalk spells out letter by letter; they now read the same as cot, arctan and arccot.
 /// As with cotan, ClearSpeak says オブ after ctg and cotg, because they are not in ClearSpeakTrigFunctionNames.
