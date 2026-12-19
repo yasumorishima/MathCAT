@@ -3330,7 +3330,7 @@ fn plain_function_names() -> Result<()> {
     test("ja", "ClearSpeak", "<math><mrow intent='max($x)'><mi arg='x'>x</mi></mrow></math>", "最大値 オブ x")?;
     test("ja", "ClearSpeak", "<math><mrow intent='min($x)'><mi arg='x'>x</mi></mrow></math>", "最小値 オブ x")?;
     test("ja", "ClearSpeak", "<math><mrow intent='divergence($x)'><mi arg='x'>x</mi></mrow></math>", "発散 オブ x")?;
-    // arg max and ess sup written as two names are read as one name, not as 偏角 オブ 最大値 (the argument of the maximum)
+    // arg max, arg min, ess sup and ess inf written as two names are read as one name, not as 偏角 オブ 最大値 (the argument of the maximum)
     let arg_max = "<math><munder><mrow><mi>arg</mi><mi>max</mi></mrow><mrow><mi>x</mi><mo>∈</mo><mi>X</mi></mrow></munder><mi>f</mi><mo>&#x2061;</mo><mrow><mo>(</mo><mi>x</mi><mo>)</mo></mrow></math>";
     test("ja", "ClearSpeak", arg_max, "式 アーグマックス 付き x げんオブ おおもじ x 下; f オブ x")?;
     test("ja", "SimpleSpeak", arg_max, "式 アーグマックス 付き x 要素オブ おおもじ x 下; f オブ x")?;
@@ -3339,6 +3339,19 @@ fn plain_function_names() -> Result<()> {
     let ess_sup = "<math><munder><mrow><mi>ess</mi><mi>sup</mi></mrow><mrow><mi>x</mi><mo>∈</mo><mi>Ω</mi></mrow></munder><mrow><mo>|</mo><mi>f</mi><mo>|</mo></mrow></math>";
     test("ja", "ClearSpeak", ess_sup, "式 本質的上限 付き x げんオブ おおもじ オメガ 下; 絶対値 f")?;
     test("ja", "SimpleSpeak", ess_sup, "式 本質的上限 付き x 要素オブ おおもじ オメガ 下; 絶対値 オブ f")?;
+    let ess_inf = "<math><munder><mrow><mi>ess</mi><mi>inf</mi></mrow><mrow><mi>x</mi></mrow></munder><mi>f</mi></math>";
+    test("ja", "ClearSpeak", ess_inf, "式 本質的下限 付き x 下, f")?;
+    // the same names as one token, as MathJax writes \operatorname*{arg\,max} (a space inside the <mi> or <mo>)
+    for (token, expected) in [
+        ("<mi>arg&#x2006;max</mi>", "アーグマックス 付き x 下, f"),
+        ("<mo>arg max</mo>", "アーグマックス 付き x 下 f"),
+        ("<mi>arg&#x2006;min</mi>", "アーグミン 付き x 下, f"),
+        ("<mi>ess&#x2006;sup</mi>", "本質的上限 付き x 下, f"),
+    ] {
+        let expr = format!("<math><munder>{token}<mrow><mi>x</mi></mrow></munder><mi>f</mi></math>");
+        test("ja", "ClearSpeak", &expr, expected)?;
+        test("ja", "SimpleSpeak", &expr, expected)?;
+    }
     // a subscript "min" is the minimum too; "5 min" is still the unit (5分)
     test("ja", "ClearSpeak", "<math><msub><mi>m</mi><mi>min</mi></msub></math>", "m 下付き 最小値 下付き終了")?;
     test("ja", "ClearSpeak", "<math><mn>5</mn><mi>min</mi></math>", "5分")?;
