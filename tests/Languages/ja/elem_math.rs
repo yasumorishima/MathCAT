@@ -609,6 +609,16 @@ fn longdiv_shifted_row() -> Result<()> {
     return Ok(());
 }
 
+/// A long division that is not worked yet has <none/> for the quotient.
+/// It was spoken as the English word "none"; nothing is said for it now.
+#[test]
+fn longdiv_without_quotient() -> Result<()> {
+    let expr = "<math><mlongdiv><mn>3</mn><none/><mn>15</mn></mlongdiv></math>";
+    test("ja", "SimpleSpeak", expr, "わり算の筆算 15 わる 3, わり算の筆算 終わり")?;
+    test("ja", "ClearSpeak", expr, "わり算の筆算 15 わる 3, わり算の筆算 終わり")?;
+    return Ok(());
+}
+
 /// When the columns aren't place values (here, right-aligned numbers whose decimal points don't line up), a carry is
 /// in a column that is numbered from the left, like a table, instead of in a place-value column.
 #[test]

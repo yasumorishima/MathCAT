@@ -458,6 +458,12 @@
 
 # --- carries ---
 
+- name: none-in-mlongdiv
+  # an unworked long division has <none/> for the quotient: say nothing for it
+  tag: none
+  match: "parent::m:mlongdiv and count(preceding-sibling::*)=1"
+  replace: []
+
 - name: elem-math-none-in-msrow
   tag: none
   match: "parent::m:msrow and (ancestor::m:mstack or ancestor::m:mlongdiv)"
