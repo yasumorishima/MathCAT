@@ -2297,8 +2297,11 @@ fn something_above_and_below_an_expression() -> Result<()> {
     test("ja", "ClearSpeak", both, "式 x プラス 1 下に y 上に z 付き")?;
     let hat = "<math><mover accent='true'><mrow><mi>x</mi><mi>y</mi></mrow><mo>^</mo></mover></math>";
     test("ja", "SimpleSpeak", hat, "式 x y 上に ハット 付き")?;
+    // the pause keeps 付き from running into the next word: 上に f 付き おおもじ b would sound like "b with f"
+    let arrow = "<math><mi>A</mi><mover><mo>&#x2192;</mo><mi>f</mi></mover><mi>B</mi></math>";
+    test("ja", "ClearSpeak", arrow, "おおもじ エー, 右向き矢印 上に f 付き; おおもじ b")?;
     let brace = "<math><munder><munder><mrow><mi>a</mi><mo>+</mo><mi>b</mi></mrow><mo>&#x23DF;</mo></munder><mi>n</mi></munder></math>";
-    test("ja", "ClearSpeak", brace, "式 式 エー プラス b 下に 下側中カッコ 付き 下に n 付き")?;
+    test("ja", "ClearSpeak", brace, "式 式 エー プラス b 下に 下側中カッコ 付き; 下に n 付き")?;
     return Ok(());
 }
 
@@ -3439,13 +3442,13 @@ fn plain_function_names() -> Result<()> {
     test("ja", "ClearSpeak", ess_sup, "式 本質的上限 下に x げんオブ おおもじ オメガ 付き; 絶対値 f")?;
     test("ja", "SimpleSpeak", ess_sup, "式 本質的上限 下に x 要素オブ おおもじ オメガ 付き; 絶対値 オブ f")?;
     let ess_inf = "<math><munder><mrow><mi>ess</mi><mi>inf</mi></mrow><mrow><mi>x</mi></mrow></munder><mi>f</mi></math>";
-    test("ja", "ClearSpeak", ess_inf, "式 本質的下限 下に x 付き, f")?;
+    test("ja", "ClearSpeak", ess_inf, "式 本質的下限 下に x 付き; f")?;
     // the same names as one token, as MathJax writes \operatorname*{arg\,max} (a space inside the <mi> or <mo>)
     for (token, expected) in [
-        ("<mi>arg&#x2006;max</mi>", "アーグマックス 下に x 付き, f"),
-        ("<mo>arg max</mo>", "アーグマックス 下に x 付き f"),
-        ("<mi>arg&#x2006;min</mi>", "アーグミン 下に x 付き, f"),
-        ("<mi>ess&#x2006;sup</mi>", "本質的上限 下に x 付き, f"),
+        ("<mi>arg&#x2006;max</mi>", "アーグマックス 下に x 付き; f"),
+        ("<mo>arg max</mo>", "アーグマックス 下に x 付き; f"),
+        ("<mi>arg&#x2006;min</mi>", "アーグミン 下に x 付き; f"),
+        ("<mi>ess&#x2006;sup</mi>", "本質的上限 下に x 付き; f"),
     ] {
         let expr = format!("<math><munder>{token}<mrow><mi>x</mi></mrow></munder><mi>f</mi></math>");
         test("ja", "ClearSpeak", &expr, expected)?;

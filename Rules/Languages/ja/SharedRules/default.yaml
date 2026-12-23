@@ -242,6 +242,7 @@
   - T: "下に"      # phrase(x with z 'below' it)
   - x: "*[2]"
   - T: "付き"      # phrase(x 'with' z below it)
+  - pause: short
 
 - name: diacriticals
   tag: mover
@@ -261,6 +262,7 @@
   - T: "上に"         # phrase(x modified with y 'above' it)
   - x: "*[2]"
   - T: "付き"        # phrase(x modified 'with' y above it)
+  - pause: short
 
 - name: default
   tag: munderover
@@ -275,6 +277,7 @@
   - T: "上に"    # phrase(x modified with y below and y 'above' it)
   - x: "*[3]"
   - T: "付き"        # phrase(x modified 'with' y above it)
+  - pause: short
 
 - name: default
   # Arbitrary numbers of pre-/post-scripts via the special `mmultiscripts:` replacement (issue #234).
