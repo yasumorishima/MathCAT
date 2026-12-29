@@ -897,3 +897,66 @@ fn chem_count_and_state_postscript() -> Result<()> {
     let expr = r#"<math intent=":chemical-formula"><mi mathvariant="normal">Ca</mi><mi mathvariant="normal">C</mi><mmultiscripts><mi mathvariant="normal">O</mi><mrow><mn>3</mn><mrow><mo>(</mo><mi mathvariant="normal">s</mi><mo>)</mo></mrow></mrow><none/></mmultiscripts></math>"#;
     return test_braille("Japanese", expr, "⠰⠠⠉⠁⠉⠕⠒⠀⠶⠰⠎⠶");
 }
+
+#[test]
+fn chem_formula_in_parentheses() -> Result<()> {
+    // the capital sign keeps it apart from "m(nacl)=5"
+    let expr = r#"<math><mi>m</mi><mrow><mo>(</mo><mi>Na</mi><mi>Cl</mi><mo>)</mo></mrow><mo>=</mo><mn>5</mn></math>"#;
+    return test_braille("Japanese", expr, "⠰⠍⠦⠠⠝⠁⠉⠇⠴⠒⠒⠼⠑");
+}
+
+#[test]
+fn chem_formula_in_subscript() -> Result<()> {
+    // a formula inside of other math
+    let expr = r#"<math><msub><mi>M</mi><mrow><msub><mi>H</mi><mn>2</mn></msub><mi>O</mi></mrow></msub><mo>=</mo><mn>18</mn></math>"#;
+    return test_braille("Japanese", expr, "⠰⠠⠍⠰⠦⠠⠓⠆⠕⠴⠒⠒⠼⠁⠓");
+}
+
+#[test]
+fn chem_formula_in_square_brackets_in_math() -> Result<()> {
+    // course: no capital sign, as in "v=k[H₂][I₂]"
+    let expr = r#"<math><mrow><mo>[</mo><mi>Na</mi><mi>Cl</mi><mo>]</mo></mrow><mo>=</mo><mn>1</mn></math>"#;
+    return test_braille("Japanese", expr, "⠰⠠⠷⠝⠁⠉⠇⠾⠄⠒⠒⠼⠁");
+}
+
+#[test]
+fn chem_formulas_with_semicolons() -> Result<()> {
+    // the sign for a semicolon would look like a number of atoms
+    let expr = r#"<math><msub><mi>H</mi><mn>2</mn></msub><mi>O</mi><mo>;</mo><mi>C</mi><msub><mi>O</mi><mn>2</mn></msub><mo>;</mo><mi>x</mi></math>"#;
+    return test_braille("Japanese", expr, "⠰⠠⠓⠆⠕⠀⠰⠠⠉⠕⠆⠀⠰⠭");
+}
+
+#[test]
+fn chem_general_formula_nox() -> Result<()> {
+    // course
+    let expr = r#"<math><mi>N</mi><msub><mi>O</mi><mi>x</mi></msub></math>"#;
+    return test_braille("Japanese", expr, "⠰⠠⠝⠕⠰⠭");
+}
+
+#[test]
+fn chem_oxidation_numbers_one() -> Result<()> {
+    // course: as ordinary Roman numerals; "I" isn't iodine
+    let expr = r#"<math><mover><mi>H</mi><mi>I</mi></mover><mover><mi>Cl</mi><mrow><mo>-</mo><mi>I</mi></mrow></mover></math>"#;
+    return test_braille("Japanese", expr, "⠰⠠⠓⠘⠠⠊⠉⠇⠘⠦⠔⠠⠊⠴");
+}
+
+#[test]
+fn chem_oxidation_number_minus_two() -> Result<()> {
+    // the minus sign isn't a bond
+    let expr = r#"<math intent=":chemical-formula"><mover><mi>H</mi><mi>I</mi></mover><mover><mi>Cl</mi><mi>I</mi></mover><mover><mi>O</mi><mrow><mo>-</mo><mi>II</mi></mrow></mover></math>"#;
+    return test_braille("Japanese", expr, "⠰⠠⠓⠘⠠⠊⠉⠇⠘⠠⠊⠕⠘⠦⠔⠠⠠⠊⠊⠴");
+}
+
+#[test]
+fn chem_neutron_decay() -> Result<()> {
+    // course: spaces around signs in a reaction. "−1" is grouped as in "x₋₁".
+    let expr = r#"<math><mmultiscripts><mi>n</mi><mprescripts/><mn>0</mn><mn>1</mn></mmultiscripts><mo>→</mo><mmultiscripts><mi>p</mi><mprescripts/><mn>1</mn><mn>1</mn></mmultiscripts><mo>+</mo><mmultiscripts><mi>e</mi><mprescripts/><mrow><mo>−</mo><mn>1</mn></mrow><mn>0</mn></mmultiscripts></math>"#;
+    return test_braille("Japanese", expr, "⠰⠝⠼⠴⠁⠀⠒⠕⠀⠰⠏⠼⠂⠁⠀⠢⠀⠰⠑⠰⠦⠔⠼⠁⠴⠘⠼⠚");
+}
+
+#[test]
+fn chem_electron_after_nuclide() -> Result<()> {
+    // course
+    let expr = r#"<math><mmultiscripts><mi>Na</mi><mprescripts/><mn>11</mn><none/></mmultiscripts><mo>→</mo><mmultiscripts><mi>Mg</mi><mprescripts/><mn>12</mn><none/></mmultiscripts><mo>+</mo><msup><mi>e</mi><mo>-</mo></msup></math>"#;
+    return test_braille("Japanese", expr, "⠰⠠⠝⠁⠼⠂⠂⠀⠒⠕⠀⠍⠛⠼⠂⠆⠀⠢⠀⠰⠑⠄⠔");
+}

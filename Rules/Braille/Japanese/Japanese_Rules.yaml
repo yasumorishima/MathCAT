@@ -29,7 +29,8 @@
   # MathCAT also finds chemistry in "BC=CH", which is about line segments if the letters are italic, and in "∠COH" and "[C₁ C₂]"
   - Chemistry: "descendant-or-self::*[contains(@intent, ':chemical-')] or not(descendant::m:mo[.!='' and translate(., '∠▱⊥', '')='' or .='∥' and not(ancestor::m:math//m:mo[.='|' or .='∣'])] or descendant::m:msub[*[1][self::m:mi and string-length(.)=1 and not(@mathvariant='normal')] and *[2][.='1']]) and descendant::*[self::m:mi and (string-length(.) > 1 or @mathvariant='normal') or self::m:mtext or self::m:msub or self::m:msup or self::m:msubsup or self::m:mmultiscripts or self::m:mo[.!='' and translate(., '≡→⟶←⟵↔⟷⇌⇄⇆⇋⥂⥃⥄🣑', '')='']]"
   - Condition: "''"           # 'lim' or 'sum' inside of the condition written below those signs
-  - InFormula: "false()"     # in a concentration such as [H⁺]; formulas that MathCAT finds have attributes
+  # In a concentration such as [H⁺], and in a nuclear reaction that MathCAT marks only in parts, such as "n → p + e". Other formulas have attributes.
+  - InFormula: "descendant::m:mo[.!='' and translate(., '→⟶←⟵↔⟷⇌⇄⇆⇋', '')=''] and descendant::m:mmultiscripts[m:mprescripts][@data-chem-formula or *[1][@data-chem-element or @data-chem-formula]]"
   - NumberForm: "''"          # 'lower' for lowered digits, 'exponent' for the short forms of 2 and 3, 'atoms' and 'charge' in chemistry
   replace: [x: "*"]
 
@@ -68,7 +69,8 @@
   name: chemical-element
   tag: [mi, mtext]
   match:
-  - "$NumberForm!='charge' and not(@class='MathML-unit') and ("        # the oxidation number "I" and the kelvin aren't elements
+  - "$NumberForm!='charge' and not(@class='MathML-unit') and"        # the oxidation number "I" and the kelvin aren't elements
+  - "not(translate(., 'IVX', '')='' and ancestor-or-self::*[preceding-sibling::* and parent::m:mover[not(*[1][self::m:mo])]]) and ("
   - "$Chemistry and @data-chem-element and translate(substring(., 1, 1), 'ABCDEFGHIJKLMNOPQRSTUVWXYZ', '')='' and string-length(.) < 3 or"
   - "$InFormula and translate(substring(., 1, 1), 'ABCDEFGHIJKLMNOPQRSTUVWXYZ', '')='' or"
   - "($InFormula or $Chemistry and ancestor-or-self::*[@data-chem-formula or @data-chem-equation or contains(@intent, ':chemical-')]) and contains('|H|He|Li|Be|B|C|N|O|F|Ne|Na|Mg|Al|Si|P|S|Cl|Ar|K|Ca|Sc|Ti|V|Cr|Mn|Fe|Co|Ni|Cu|Zn|Ga|Ge|As|Se|Br|Kr|Rb|Sr|Y|Zr|Nb|Mo|Tc|Ru|Rh|Pd|Ag|Cd|In|Sn|Sb|Te|I|Xe|Cs|Ba|La|Ce|Pr|Nd|Pm|Sm|Eu|Gd|Tb|Dy|Ho|Er|Tm|Yb|Lu|Hf|Ta|W|Re|Os|Ir|Pt|Au|Hg|Tl|Pb|Bi|Po|At|Rn|Fr|Ra|Ac|Th|Pa|U|Np|Pu|Am|Cm|Bk|Cf|Es|Fm|Md|No|Lr|OH|NH|NO|CO|SO|CN|CH|COO|COOH|CHCOO|CHCOOH|', concat('|', ., '|')))"
@@ -79,6 +81,10 @@
       # each substance in a battery
       - "preceding::*[not(*)][.!='\u2061' and .!='\u2062' and .!='\u2063'][1][.='|' or .='∣' or .='‖' or .='∥' or .=','] or"
       - "ancestor::m:math//m:mo[.='|' or .='∣'] and preceding::*[not(*)][.!='\u2061' and .!='\u2062' and .!='\u2063'][1][.=')'] and preceding::*[not(*)][.!='\u2061' and .!='\u2062' and .!='\u2063'][2][.='+' or .='-' or .='−'] and preceding::*[not(*)][.!='\u2061' and .!='\u2062' and .!='\u2063'][3][.='('] or"
+      # the first element of a formula inside of other math, as in "m(NaCl)=5". Otherwise it would look like the variables "nacl".
+      # In square brackets it has no capital sign (course: "v=k[H₂][I₂]").
+      - "not($InFormula) and not(ancestor::m:math//m:mo[.!='' and translate(., '→⟶←⟵↔⟷⇌⇄⇆⇋', '')='']) and preceding::*[not(*)][.!='\u2061' and .!='\u2062' and .!='\u2063'][1][.!='['] and"
+      - " ancestor-or-self::*[@data-chem-formula or @data-chem-equation or contains(@intent, ':chemical-')][last()][preceding::*[not(*)][.!='' and .!='\u2061' and .!='\u2062' and .!='\u2063']] and count(preceding::*[not(*)][.!='' and translate(substring(., 1, 1), 'ABCDEFGHIJKLMNOPQRSTUVWXYZ', '')=''])=count(ancestor-or-self::*[@data-chem-formula or @data-chem-equation or contains(@intent, ':chemical-')][last()]/preceding::*[not(*)][.!='' and translate(substring(., 1, 1), 'ABCDEFGHIJKLMNOPQRSTUVWXYZ', '')='']) or"
       # after a coefficient that is a letter, a fraction, or in parentheses
       - "preceding::*[not(*)][.!='\u2062' and .!='\u2063'][1][self::m:mi and string-length(.)=1 and translate(., 'ABCDEFGHIJKLMNOPQRSTUVWXYZ⋯…・', '')=string(.) and not(ancestor::*[self::m:msub or self::m:msup or self::m:msubsup or self::m:mmultiscripts])] or"
       - "ancestor-or-self::*[preceding-sibling::*[.!='\u2062' and .!='\u2063']][1]/preceding-sibling::*[.!='\u2062' and .!='\u2063'][1][self::m:mfrac or self::m:mrow and count(*)=3 and *[1][.='('] and *[2][self::m:mrow] and translate(., 'ABCDEFGHIJKLMNOPQRSTUVWXYZ', '')=string(.)]"
@@ -209,7 +215,7 @@
 -
   name: chemical-bond
   tag: mo
-  match: "($InFormula or $Chemistry and ancestor-or-self::*[@data-chem-formula or @data-chem-equation or contains(@intent, ':chemical-')]) and (@data-chemical-bond or @data-chem-formula-op) and translate(., '-−–‐=≡', '')='' and .!='' and not(translate(., '-−–', '')='' and following::*[not(*)][.!='\u2062' and .!='\u2063'][1][self::m:mn or .='Q'])"
+  match: "($InFormula or $Chemistry and ancestor-or-self::*[@data-chem-formula or @data-chem-equation or contains(@intent, ':chemical-')]) and (@data-chemical-bond or @data-chem-formula-op) and translate(., '-−–‐=≡', '')='' and .!='' and not(ancestor::*[preceding-sibling::* and parent::m:mover[not(*[1][self::m:mo])]]) and not(translate(., '-−–', '')='' and following::*[not(*)][.!='\u2062' and .!='\u2063'][1][self::m:mn or .='Q'])"
   replace:
   - test:
     - if: ".='='"
@@ -224,7 +230,7 @@
   tag: mo
   match:
   - "($InFormula or $Chemistry and ancestor-or-self::*[@data-chem-formula or @data-chem-equation or contains(@intent, ':chemical-')]) and"
-  - "(@data-chem-equation-op or ancestor::*[@data-chem-equation] or translate(., '-−', '')='' and following::*[not(*)][.!='\u2062' and .!='\u2063'][1][self::m:mn or .='Q'] and preceding::m:mo[.!='' and translate(., '=→⟶←⟵↔⇌⇄⇆⇋', '')='']) and"
+  - "(@data-chem-equation-op or ancestor::*[@data-chem-equation] or $InFormula and ancestor::m:math//m:mo[.!='' and translate(., '→⟶←⟵↔⟷⇌⇄⇆⇋', '')=''] or translate(., '-−', '')='' and following::*[not(*)][.!='\u2062' and .!='\u2063'][1][self::m:mn or .='Q'] and preceding::m:mo[.!='' and translate(., '=→⟶←⟵↔⇌⇄⇆⇋', '')='']) and"
   - "not(@data-chemical-bond) and translate(., '+-−=→⟶←⟵↔⟷⇌⇄⇆⇋⥂⥃⥄🣑', '')='' and .!='' and"
   - "not(ancestor::*[self::m:msub or self::m:msup or self::m:msubsup or self::m:mmultiscripts]) and"
   - "not(contains('+-−', .) and (not(preceding::*[not(*)][.!='']) or preceding::*[not(*)][.!=''][1][translate(., '=→⟶←⟵↔⇌⇄⇆⇋([', '')='']))"       # not the sign of a number
@@ -506,6 +512,8 @@
       - with:
           variables: [NumberForm: "'atoms'"]
           replace: [x: "$AtomicNumber"]
+    - else_if: "$AtomicNumber and NeedsToBeGrouped($AtomicNumber, 'Japanese', false())"      # as in "x₋₁"
+      then: [t: "u⠦", x: "$AtomicNumber", t: "⠴"]
     - else_if: "$AtomicNumber"
       then: [t: "u", x: "$AtomicNumber"]
   - test:
@@ -564,6 +572,13 @@
   tag: mo
   match: "$Condition='sum' and .='='"
   replace: [t: "⠒"]
+
+# A semicolon has the same dots as the lowered digit 2, so between formulas it would look like a number of atoms.
+-
+  name: semicolon-between-formulas
+  tag: mo
+  match: ".=';' and (parent::m:math or parent::m:mrow[parent::m:math]) and ($InFormula or $Chemistry) and ../descendant-or-self::*[@data-chem-formula or @data-chem-equation or contains(@intent, ':chemical-')]"
+  replace: [t: "X"]
 
 # p. 52: a comma between expressions that stand side by side isn't written. It is written between values, as in "t=4, -4" (p. 51).
 -
