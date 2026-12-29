@@ -834,3 +834,38 @@ fn chem_math_conditional() -> Result<()> {
     let expr = r#"<math><mi>P</mi><mrow><mo>(</mo><mi>B</mi><mo>|</mo><mi>C</mi><mo>)</mo></mrow></math>"#;
     return test_braille("Japanese", expr, "⠰⠠⠏⠦⠠⠃⠸⠀⠠⠉⠴");
 }
+
+#[test]
+fn chem_oxidation_number_one() -> Result<()> {
+    // course
+    let expr = r#"<math intent=":chemical-formula"><msup><mi mathvariant="normal">Cu</mi><mi mathvariant="normal">I</mi></msup></math>"#;
+    return test_braille("Japanese", expr, "⠰⠠⠉⠥⠄⠰⠠⠊");
+}
+
+#[test]
+fn chem_oxidation_number_five() -> Result<()> {
+    // course
+    let expr = r#"<math intent=":chemical-formula"><msup><mi mathvariant="normal">N</mi><mi mathvariant="normal">V</mi></msup></math>"#;
+    return test_braille("Japanese", expr, "⠰⠠⠝⠄⠰⠠⠧");
+}
+
+#[test]
+fn chem_iodide() -> Result<()> {
+    // course
+    let expr = r#"<math intent=":chemical-formula"><mi mathvariant="normal">K</mi><mi mathvariant="normal">I</mi></math>"#;
+    return test_braille("Japanese", expr, "⠰⠠⠅⠊");
+}
+
+#[test]
+fn chem_heat_other_exponent() -> Result<()> {
+    // The unit bracket is closed.
+    let expr = r#"<math intent=":chemical-equation"><mi mathvariant="normal">C</mi><mo>+</mo><msub><mi mathvariant="normal">O</mi><mn>2</mn></msub><mo>=</mo><mi mathvariant="normal">C</mi><msub><mi mathvariant="normal">O</mi><mn>2</mn></msub><mo>+</mo><mn>394</mn><mi mathvariant="normal">kJ</mi><msup><mi mathvariant="normal">mol</mi><mn>2</mn></msup></math>"#;
+    return test_braille("Japanese", expr, "⠰⠠⠉⠀⠢⠀⠕⠆⠀⠒⠒⠀⠉⠕⠆⠀⠢⠀⠼⠉⠊⠙⠐⠶⠅⠠⠚⠶⠂⠰⠍⠕⠇⠣");
+}
+
+#[test]
+fn chem_marked_unit() -> Result<()> {
+    // The author marked the unit.
+    let expr = r#"<math intent=":chemical-equation"><msub><mi mathvariant="normal">H</mi><mn>2</mn></msub><mo>+</mo><mn>300</mn><mi mathvariant="normal" class="MathML-unit">K</mi></math>"#;
+    return test_braille("Japanese", expr, "⠰⠠⠓⠆⠀⠢⠀⠼⠉⠚⠚⠰⠠⠅");
+}

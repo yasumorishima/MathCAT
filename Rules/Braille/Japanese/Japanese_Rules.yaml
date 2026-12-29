@@ -68,9 +68,10 @@
   name: chemical-element
   tag: [mi, mtext]
   match:
+  - "$NumberForm!='charge' and not(@class='MathML-unit') and ("        # the oxidation number "I" and the kelvin aren't elements
   - "$Chemistry and @data-chem-element and translate(substring(., 1, 1), 'ABCDEFGHIJKLMNOPQRSTUVWXYZ', '')='' and string-length(.) < 3 or"
   - "$InFormula and translate(substring(., 1, 1), 'ABCDEFGHIJKLMNOPQRSTUVWXYZ', '')='' or"
-  - "($InFormula or $Chemistry and ancestor-or-self::*[@data-chem-formula or @data-chem-equation or contains(@intent, ':chemical-')]) and contains('|H|He|Li|Be|B|C|N|O|F|Ne|Na|Mg|Al|Si|P|S|Cl|Ar|K|Ca|Sc|Ti|V|Cr|Mn|Fe|Co|Ni|Cu|Zn|Ga|Ge|As|Se|Br|Kr|Rb|Sr|Y|Zr|Nb|Mo|Tc|Ru|Rh|Pd|Ag|Cd|In|Sn|Sb|Te|I|Xe|Cs|Ba|La|Ce|Pr|Nd|Pm|Sm|Eu|Gd|Tb|Dy|Ho|Er|Tm|Yb|Lu|Hf|Ta|W|Re|Os|Ir|Pt|Au|Hg|Tl|Pb|Bi|Po|At|Rn|Fr|Ra|Ac|Th|Pa|U|Np|Pu|Am|Cm|Bk|Cf|Es|Fm|Md|No|Lr|OH|NH|NO|CO|SO|CN|CH|COO|COOH|CHCOO|CHCOOH|', concat('|', ., '|'))"
+  - "($InFormula or $Chemistry and ancestor-or-self::*[@data-chem-formula or @data-chem-equation or contains(@intent, ':chemical-')]) and contains('|H|He|Li|Be|B|C|N|O|F|Ne|Na|Mg|Al|Si|P|S|Cl|Ar|K|Ca|Sc|Ti|V|Cr|Mn|Fe|Co|Ni|Cu|Zn|Ga|Ge|As|Se|Br|Kr|Rb|Sr|Y|Zr|Nb|Mo|Tc|Ru|Rh|Pd|Ag|Cd|In|Sn|Sb|Te|I|Xe|Cs|Ba|La|Ce|Pr|Nd|Pm|Sm|Eu|Gd|Tb|Dy|Ho|Er|Tm|Yb|Lu|Hf|Ta|W|Re|Os|Ir|Pt|Au|Hg|Tl|Pb|Bi|Po|At|Rn|Fr|Ra|Ac|Th|Pa|U|Np|Pu|Am|Cm|Bk|Cf|Es|Fm|Md|No|Lr|OH|NH|NO|CO|SO|CN|CH|COO|COOH|CHCOO|CHCOOH|', concat('|', ., '|')))"
   replace:
   - test:
       if:
@@ -336,7 +337,7 @@
   - t: "⠐⠶"
   - x: "BrailleChars(translate(normalize-space(.), '()[]\u2062\u2063 ', ''), 'Japanese')"
   - test:
-      if: "not(translate(., '()[]', '')=string(.) and following::*[not(*)][.!='\u2062' and .!='\u2063'][1][.='mol' and parent::m:msup])"       # "mol⁻¹" ends the unit
+      if: "not(translate(., '()[]', '')=string(.) and following::*[not(*)][.!='\u2062' and .!='\u2063'][1][.='mol' and parent::m:msup[translate(*[2], '−\u2062\u2063 ', '-')='-1']])"       # "mol⁻¹" ends the unit
       then: [t: "⠶⠂"]
 
 -
