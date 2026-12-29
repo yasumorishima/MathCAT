@@ -26,6 +26,8 @@
   tag: math
   match: "."
   variables:
+  # MathCAT also finds chemistry in "BC=CH", which is about line segments if the letters are italic, and in "∠COH" and "[C₁ C₂]"
+  - Chemistry: "descendant-or-self::*[contains(@intent, ':chemical-')] or not(descendant::m:mo[.!='' and translate(., '∠▱⊥∥', '')=''] or descendant::m:msub[*[1][self::m:mi and string-length(.)=1 and not(@mathvariant='normal')] and *[2][.='1']]) and descendant::*[self::m:mi and (string-length(.) > 1 or @mathvariant='normal') or self::m:mtext or self::m:msub or self::m:msup or self::m:msubsup or self::m:mmultiscripts or self::m:mo[.!='' and translate(., '≡→⟶←⟵↔⟷⇌⇄⇆⇋⥂⥃⥄🣑', '')='']]"
   - Condition: "''"           # 'lim' or 'sum' inside of the condition written below those signs
   - InFormula: "false()"     # in a concentration such as [H⁺]; formulas that MathCAT finds have attributes
   - NumberForm: "''"          # 'lower' for lowered digits, 'exponent' for the short forms of 2 and 3, 'atoms' and 'charge' in chemistry
@@ -42,6 +44,7 @@
 #   https://www.mext.go.jp/content/20231116-mxt_tokubetu01-000032539_36.pdf  (section 1(2); "overview" below)
 # The rest is from the notes of a course for transcribers, which are based on the 2001 edition of the science rules:
 #   http://www5c.biglobe.ne.jp/~obara/tenyaku_rika/rika1.html  (section 4; "course" below)
+# Some of the examples are only in the Word version, which has a link at the start of that page.
 # The Braille Authority's note on the 2019 changes says that the signs for chemical formulas stay the same, except for square brackets
 # (section 2(5)): https://braille.jp/_files/00006279/mathsci.pdf
 # These rules come before the ones for math so that they are found first.
@@ -50,7 +53,10 @@
 -
   name: chemical-particle
   tag: [mi, mtext]
-  match: "($InFormula or ancestor-or-self::*[@data-chem-formula or @data-chem-equation or contains(@intent, ':chemical-')]) and string-length(.)=1 and translate(., 'enpαβγπμν', '')='' and (parent::m:msup or parent::m:msubsup or parent::m:mmultiscripts) and not(preceding-sibling::*)"
+  match:
+  - "($InFormula or $Chemistry and ancestor-or-self::*[@data-chem-formula or @data-chem-equation or contains(@intent, ':chemical-')]) and string-length(.)=1 and translate(., 'enpαβγπμν', '')='' and"
+  - "((parent::m:msup or parent::m:msubsup or parent::m:mmultiscripts) and not(preceding-sibling::*) or"
+  - " ancestor::m:math//m:mprescripts and not(ancestor::*[self::m:msub or self::m:msup or self::m:msubsup or self::m:mmultiscripts]) and not(following::*[not(*)][1][.='\u2062' or .='\u2063']))"      # in a nuclear reaction, and not a coefficient
   replace:
   - t: "q"
   - x: "BrailleChars(., 'Japanese')"
@@ -62,15 +68,16 @@
   name: chemical-element
   tag: [mi, mtext]
   match:
-  - "@data-chem-element and translate(substring(., 1, 1), 'ABCDEFGHIJKLMNOPQRSTUVWXYZ', '')='' and string-length(.) < 3 or"
+  - "$Chemistry and @data-chem-element and translate(substring(., 1, 1), 'ABCDEFGHIJKLMNOPQRSTUVWXYZ', '')='' and string-length(.) < 3 or"
   - "$InFormula and translate(substring(., 1, 1), 'ABCDEFGHIJKLMNOPQRSTUVWXYZ', '')='' or"
-  - "($InFormula or ancestor-or-self::*[@data-chem-formula or @data-chem-equation or contains(@intent, ':chemical-')]) and contains('|H|He|Li|Be|B|C|N|O|F|Ne|Na|Mg|Al|Si|P|S|Cl|Ar|K|Ca|Sc|Ti|V|Cr|Mn|Fe|Co|Ni|Cu|Zn|Ga|Ge|As|Se|Br|Kr|Rb|Sr|Y|Zr|Nb|Mo|Tc|Ru|Rh|Pd|Ag|Cd|In|Sn|Sb|Te|I|Xe|Cs|Ba|La|Ce|Pr|Nd|Pm|Sm|Eu|Gd|Tb|Dy|Ho|Er|Tm|Yb|Lu|Hf|Ta|W|Re|Os|Ir|Pt|Au|Hg|Tl|Pb|Bi|Po|At|Rn|Fr|Ra|Ac|Th|Pa|U|Np|Pu|Am|Cm|Bk|Cf|Es|Fm|Md|No|Lr|OH|NH|NO|CO|SO|CN|CH|COO|COOH|CHCOO|CHCOOH|', concat('|', ., '|'))"
+  - "($InFormula or $Chemistry and ancestor-or-self::*[@data-chem-formula or @data-chem-equation or contains(@intent, ':chemical-')]) and contains('|H|He|Li|Be|B|C|N|O|F|Ne|Na|Mg|Al|Si|P|S|Cl|Ar|K|Ca|Sc|Ti|V|Cr|Mn|Fe|Co|Ni|Cu|Zn|Ga|Ge|As|Se|Br|Kr|Rb|Sr|Y|Zr|Nb|Mo|Tc|Ru|Rh|Pd|Ag|Cd|In|Sn|Sb|Te|I|Xe|Cs|Ba|La|Ce|Pr|Nd|Pm|Sm|Eu|Gd|Tb|Dy|Ho|Er|Tm|Yb|Lu|Hf|Ta|W|Re|Os|Ir|Pt|Au|Hg|Tl|Pb|Bi|Po|At|Rn|Fr|Ra|Ac|Th|Pa|U|Np|Pu|Am|Cm|Bk|Cf|Es|Fm|Md|No|Lr|OH|NH|NO|CO|SO|CN|CH|COO|COOH|CHCOO|CHCOOH|', concat('|', ., '|'))"
   replace:
   - test:
       if:
       - ".='R' or preceding::*[not(*)][.!='\u2062' and .!='\u2063'][1][.='Δ' or .='∆'] or"
-      - "preceding::*[not(*)][1][.='\u2062'] and"        # a coefficient that is a letter
-      - " preceding::*[not(*)][2][self::m:mi and not(@data-chem-element) and not(ancestor::*[self::m:msub or self::m:msup or self::m:msubsup or self::m:mmultiscripts])]"
+      # after a coefficient that is a letter, a fraction, or in parentheses
+      - "preceding::*[not(*)][.!='\u2062' and .!='\u2063'][1][self::m:mi and string-length(.)=1 and translate(., 'ABCDEFGHIJKLMNOPQRSTUVWXYZ⋯…・', '')=string(.) and not(ancestor::*[self::m:msub or self::m:msup or self::m:msubsup or self::m:mmultiscripts])] or"
+      - "ancestor-or-self::*[preceding-sibling::*[.!='\u2062' and .!='\u2063']][1]/preceding-sibling::*[.!='\u2062' and .!='\u2063'][1][self::m:mfrac or self::m:mrow and count(*)=3 and *[1][.='('] and *[2][self::m:mrow] and translate(., 'ABCDEFGHIJKLMNOPQRSTUVWXYZ', '')=string(.)]"
       then: [t: "C"]
       else: [t: "Q"]
   - x: "BrailleChars(translate(., 'ABCDEFGHIJKLMNOPQRSTUVWXYZ', 'abcdefghijklmnopqrstuvwxyz'), 'Japanese')"
@@ -82,7 +89,8 @@
   tag: mrow
   match:
   - "not($InFormula) and count(*)=3 and *[1][.='['] and *[3][.=']'] and"
-  - "not(*[2]/descendant-or-self::*[not(*)][not(self::m:mi[translate(substring(., 1, 1), 'ABCDEFGHIJKLMNOPQRSTUVWXYZ', '')=''] or self::m:mn or self::m:mo[translate(., '+-−()\u2062\u2063', '')=''])]) and"
+  - "not(*[2]/descendant-or-self::*[not(*)][not(self::m:mi[translate(substring(., 1, 1), 'ABCDEFGHIJKLMNOPQRSTUVWXYZ', '')=''] or self::m:mn or self::m:mo[translate(., '+-−()[]\u2062\u2063', '')=''])]) and"
+  - "not(*[2]/descendant-or-self::m:mi[string-length(.)=1 and not(@mathvariant='normal')]) and"        # "E[X⁺]" and "[C₁ C₂]" are math
   - "*[2]/descendant-or-self::m:mi and not(*[2]/descendant-or-self::m:mrow[*[1][self::m:mi or self::m:msub or self::m:mn] and m:mo[translate(., '+-−', '')=''] and not(parent::m:msup or parent::m:msubsup)]) and"
   - "(ancestor::m:math//m:mrow[count(*)=3 and *[1][.='['] and *[3][.=']']]/*[2]/descendant-or-self::*[self::m:msup or self::m:msubsup][*[last()][translate(., '0123456789\u2062\u2063', '')='+' or translate(., '0123456789\u2062\u2063', '')='-' or translate(., '0123456789\u2062\u2063', '')='−']] or"
   - " *[2]/descendant-or-self::m:msub[*[2][self::m:mn]] and not(*[2]/descendant-or-self::m:mi[not(contains('|H|He|Li|Be|B|C|N|O|F|Ne|Na|Mg|Al|Si|P|S|Cl|Ar|K|Ca|Sc|Ti|V|Cr|Mn|Fe|Co|Ni|Cu|Zn|Ga|Ge|As|Se|Br|Kr|Rb|Sr|Y|Zr|Nb|Mo|Tc|Ru|Rh|Pd|Ag|Cd|In|Sn|Sb|Te|I|Xe|Cs|Ba|La|Ce|Pr|Nd|Pm|Sm|Eu|Gd|Tb|Dy|Ho|Er|Tm|Yb|Lu|Hf|Ta|W|Re|Os|Ir|Pt|Au|Hg|Tl|Pb|Bi|Po|At|Rn|Fr|Ra|Ac|Th|Pa|U|Np|Pu|Am|Cm|Bk|Cf|Es|Fm|Md|No|Lr|OH|NH|NO|CO|SO|CN|CH|COO|COOH|CHCOO|CHCOOH|', concat('|', ., '|')))]))"
@@ -95,7 +103,7 @@
 -
   name: chemical-equations-in-table
   tag: [mtr, mlabeledtr]
-  match: "($InFormula or ancestor-or-self::*[@data-chem-formula or @data-chem-equation or contains(@intent, ':chemical-')])"
+  match: "($InFormula or $Chemistry and ancestor-or-self::*[@data-chem-formula or @data-chem-equation or contains(@intent, ':chemical-')])"
   replace:
   - x: "*"
   - test:
@@ -105,35 +113,52 @@
 -
   name: chemical-equation-in-table
   tag: mtd
-  match: "($InFormula or ancestor-or-self::*[@data-chem-formula or @data-chem-equation or contains(@intent, ':chemical-')])"
-  replace: [x: "*"]
+  match: "($InFormula or $Chemistry and ancestor-or-self::*[@data-chem-formula or @data-chem-equation or contains(@intent, ':chemical-')])"
+  replace:
+  - x: "*"
+  - test:
+      if: "parent::m:mlabeledtr and not(preceding-sibling::*)"
+      then: [t: "X"]
 
 # overview: the parentheses are different from the ones in math
 -
   name: chemical-parenthesis
   tag: mo
-  match: "($InFormula or ancestor-or-self::*[@data-chem-formula or @data-chem-equation or contains(@intent, ':chemical-')]) and (.='(' or .=')')"
+  match: "($InFormula or $Chemistry and ancestor-or-self::*[@data-chem-formula or @data-chem-equation or contains(@intent, ':chemical-')]) and (.='(' or .=')') and not(ancestor::m:mtd[parent::m:mlabeledtr and not(preceding-sibling::*)])"
   replace:
   - test:
       if: ".='('"
       then: [t: "⠣"]
       else: [t: "⠜"]
 
-# overview: the double bond. course: the other bonds, the hydrogen bond, and the dot
+# course: the dot before the water of a hydrate, or between two parts of a formula
+-
+  name: chemical-dot
+  tag: [mo, mi, mtext]
+  match:
+  - "($InFormula or $Chemistry and ancestor-or-self::*[@data-chem-formula or @data-chem-equation or contains(@intent, ':chemical-')]) and string-length(.)=1 and translate(., '⋅·∙•・･', '')='' and"
+  - "not(ancestor::*[self::m:msub or self::m:msup or self::m:msubsup or self::m:mmultiscripts]) and"
+  - "not(preceding::*[not(*)][.!='\u2062' and .!='\u2063'][1][self::m:mn and not(ancestor::*[self::m:msub or self::m:msup or self::m:msubsup or self::m:mmultiscripts])])"    # not a product of numbers
+  replace: [t: "⠐"]
+
+-
+  name: hydrogen-bond
+  tag: [mo, mi]
+  match: "($InFormula or $Chemistry and ancestor-or-self::*[@data-chem-formula or @data-chem-equation or contains(@intent, ':chemical-')]) and (.='⋯' or .='…')"
+  replace: [t: "⠈⠈"]
+
+# overview: the double bond. course: the other bonds.
+# "-" before a number or "Q" is the sign of the heat of a reaction (see chemical-equation-operator).
 -
   name: chemical-bond
   tag: mo
-  match: "($InFormula or ancestor-or-self::*[@data-chem-formula or @data-chem-equation or contains(@intent, ':chemical-')]) and (@data-chemical-bond or @data-chem-formula-op) and translate(., '-−–‐=≡⋯…⋅·∙•', '')='' and .!='' and not(following-sibling::*[1][self::m:mn] and translate(., '-−', '')='')"
+  match: "($InFormula or $Chemistry and ancestor-or-self::*[@data-chem-formula or @data-chem-equation or contains(@intent, ':chemical-')]) and (@data-chemical-bond or @data-chem-formula-op) and translate(., '-−–‐=≡', '')='' and .!='' and not(translate(., '-−–', '')='' and following::*[not(*)][.!='\u2062' and .!='\u2063'][1][self::m:mn or .='Q'])"
   replace:
   - test:
     - if: ".='='"
       then: [t: "⠘"]
     - else_if: ".='≡'"
       then: [t: "⠸"]
-    - else_if: ".='⋯' or .='…'"
-      then: [t: "⠈⠈"]
-    - else_if: "translate(., '⋅·∙•', '')=''"
-      then: [t: "⠐"]
       else: [t: "⠈"]
 
 # overview: a space on both sides keeps signs from being read as lowered digits. 'w' is a space that isn't doubled.
@@ -141,7 +166,9 @@
   name: chemical-equation-operator
   tag: mo
   match:
-  - "(@data-chem-equation-op or ancestor::*[@data-chem-equation]) and not(@data-chemical-bond) and translate(., '+-−=→⟶←⟵↔⟷⇌⇄⇆⇋⥂⥃⥄🣑', '')='' and .!='' and"
+  - "($InFormula or $Chemistry and ancestor-or-self::*[@data-chem-formula or @data-chem-equation or contains(@intent, ':chemical-')]) and"
+  - "(@data-chem-equation-op or ancestor::*[@data-chem-equation] or translate(., '-−', '')='' and following::*[not(*)][.!='\u2062' and .!='\u2063'][1][self::m:mn or .='Q'] and preceding::m:mo[.!='' and translate(., '=→⟶←⟵↔⇌⇄⇆⇋', '')='']) and"
+  - "not(@data-chemical-bond) and translate(., '+-−=→⟶←⟵↔⟷⇌⇄⇆⇋⥂⥃⥄🣑', '')='' and .!='' and"
   - "not(ancestor::*[self::m:msub or self::m:msup or self::m:msubsup or self::m:mmultiscripts]) and"
   - "not(contains('+-−', .) and (not(preceding::*[not(*)][.!='']) or preceding::*[not(*)][.!=''][1][translate(., '=→⟶←⟵↔⇌⇄⇆⇋([', '')='']))"       # not the sign of a number
   replace:
@@ -153,7 +180,7 @@
 -
   name: chemical-arrow-with-conditions
   tag: [mover, munder, munderover]
-  match: "($InFormula or ancestor-or-self::*[@data-chem-formula or @data-chem-equation or contains(@intent, ':chemical-')]) and *[1][self::m:mo][translate(., '=→⟶←⟵↔⇌⇄⇆⇋', '')='']"
+  match: "($InFormula or $Chemistry and ancestor-or-self::*[@data-chem-formula or @data-chem-equation or contains(@intent, ':chemical-')]) and *[1][self::m:mo][translate(., '=→⟶←⟵↔⇌⇄⇆⇋', '')='']"
   replace:
   - t: "w"
   - x: "BrailleChars(*[1], 'Japanese')"
@@ -170,14 +197,20 @@
 -
   name: enthalpy-after-reaction
   tag: mi
-  match: "($InFormula or ancestor-or-self::*[@data-chem-formula or @data-chem-equation or contains(@intent, ':chemical-')]) and (.='Δ' or .='∆') and preceding::*[not(*)] and following::*[not(*)][.!='\u2062' and .!='\u2063'][1][.='H']"
+  match: "($InFormula or $Chemistry and ancestor-or-self::*[@data-chem-formula or @data-chem-equation or contains(@intent, ':chemical-')]) and (.='Δ' or .='∆') and preceding::*[not(*)] and following::*[not(*)][.!='\u2062' and .!='\u2063'][1][.='H']"
   replace: [t: "wC", x: "BrailleChars('δ', 'Japanese')"]
+
+-
+  name: enthalpy-after-reaction-one-leaf
+  tag: [mi, mtext]
+  match: "($InFormula or $Chemistry and ancestor-or-self::*[@data-chem-formula or @data-chem-equation or contains(@intent, ':chemical-')]) and (.='ΔH' or .='∆H') and preceding::*[not(*)]"
+  replace: [t: "wC", x: "BrailleChars('δ', 'Japanese')", t: "C", x: "BrailleChars('h', 'Japanese')"]
 
 # course: a gas is given off, or a solid forms
 -
   name: chemical-gas-or-precipitate
   tag: mo
-  match: "($InFormula or ancestor-or-self::*[@data-chem-formula or @data-chem-equation or contains(@intent, ':chemical-')]) and (.='↑' or .='↓')"
+  match: "($InFormula or $Chemistry and ancestor-or-self::*[@data-chem-formula or @data-chem-equation or contains(@intent, ':chemical-')]) and (.='↑' or .='↓')"
   replace:
   - test:
       if: ".='↑'"
@@ -188,7 +221,16 @@
 -
   name: chemical-state
   tag: mrow
-  match: "($InFormula or ancestor-or-self::*[@data-chem-formula or @data-chem-equation or contains(@intent, ':chemical-')]) and count(*)=3 and *[1][.='('] and *[3][.=')'] and *[2][not(*)] and contains('|s|l|g|aq|', concat('|', normalize-space(*[2]), '|'))"
+  match: "($InFormula or $Chemistry and ancestor-or-self::*[@data-chem-formula or @data-chem-equation or contains(@intent, ':chemical-')]) and count(*)=3 and *[1][.='('] and *[3][.=')'] and *[2][not(*)] and contains('|s|l|g|aq|', concat('|', normalize-space(*[2]), '|'))"
+  replace:
+  - t: "w⠶⠰"
+  - x: "BrailleChars(normalize-space(*[2]), 'Japanese')"
+  - t: "⠶"
+
+-
+  name: chemical-name-in-latin-letters
+  tag: mrow
+  match: "($InFormula or $Chemistry and ancestor-or-self::*[@data-chem-formula or @data-chem-equation or contains(@intent, ':chemical-')]) and count(*)=3 and *[1][.='('] and *[3][.=')'] and *[2][self::m:mtext or self::m:mi] and string-length(normalize-space(*[2])) > 1 and translate(normalize-space(*[2]), 'abcdefghijklmnopqrstuvwxyz', '')=''"
   replace:
   - t: "w⠶⠰"
   - x: "BrailleChars(normalize-space(*[2]), 'Japanese')"
@@ -197,7 +239,7 @@
 -
   name: chemical-name
   tag: mrow
-  match: "($InFormula or ancestor-or-self::*[@data-chem-formula or @data-chem-equation or contains(@intent, ':chemical-')]) and count(*)=3 and *[1][.='('] and *[3][.=')'] and *[2][self::m:mtext or self::m:mi and not(@data-chem-element)] and translate(*[2], 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+-−', '')=string(*[2])"
+  match: "($InFormula or $Chemistry and ancestor-or-self::*[@data-chem-formula or @data-chem-equation or contains(@intent, ':chemical-')]) and count(*)=3 and *[1][.='('] and *[3][.=')'] and *[2][self::m:mtext or self::m:mi and not(@data-chem-element)] and translate(*[2], 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+-−', '')=string(*[2])"
   replace:
   - t: "w"
   - x: "*[2]"
@@ -205,13 +247,13 @@
 -
   name: chemical-state-or-name
   tag: [mtext, mi]
-  match: "($InFormula or ancestor-or-self::*[@data-chem-formula or @data-chem-equation or contains(@intent, ':chemical-')]) and starts-with(translate(normalize-space(.), '（）', '()'), '(') and substring(translate(normalize-space(.), '（）', '()'), string-length(normalize-space(.)))=')'"
+  match: "($InFormula or $Chemistry and ancestor-or-self::*[@data-chem-formula or @data-chem-equation or contains(@intent, ':chemical-')]) and starts-with(translate(normalize-space(.), '（）', '()'), '(') and substring(translate(normalize-space(.), '（）', '()'), string-length(normalize-space(.)))=')'"
   variables:
   - Word: "translate(normalize-space(.), '（）()', '')"
   replace:
   - t: "w"
   - test:
-      if: "contains('|s|l|g|aq|', concat('|', $Word, '|'))"
+      if: "$Word!='' and translate($Word, 'abcdefghijklmnopqrstuvwxyz', '')=''"
       then:
       - t: "⠶⠰"
       - x: "BrailleChars($Word, 'Japanese')"
@@ -222,7 +264,7 @@
 -
   name: chemical-water
   tag: [mi, mtext]
-  match: "($InFormula or ancestor-or-self::*[@data-chem-formula or @data-chem-equation or contains(@intent, ':chemical-')]) and normalize-space(.)='aq'"
+  match: "($InFormula or $Chemistry and ancestor-or-self::*[@data-chem-formula or @data-chem-equation or contains(@intent, ':chemical-')]) and normalize-space(.)='aq'"
   replace:
   - test:
       if: "preceding::*[not(*)][1][.='\u2063' or .='\u2062' or self::m:mn or self::m:mi or .=')']"
@@ -233,17 +275,28 @@
 -
   name: chemical-heat-unit
   tag: [mi, mtext, mrow]
-  match: "($InFormula or ancestor-or-self::*[@data-chem-formula or @data-chem-equation or contains(@intent, ':chemical-')]) and contains('|J|kJ|cal|kcal|kJ/mol|J/mol|(J)|(kJ)|(kcal)|[J]|[kJ]|[kcal]|[kJ/mol]|(kJ/mol)|', concat('|', translate(normalize-space(.), '\u2062\u2063 ', ''), '|')) and preceding::*[not(*)][.!='\u2062' and .!='\u2063'][1][self::m:mn]"
+  match: "($InFormula or $Chemistry and ancestor-or-self::*[@data-chem-formula or @data-chem-equation or contains(@intent, ':chemical-')]) and contains('|J|kJ|cal|kcal|kJ/mol|J/mol|(J)|(kJ)|(kcal)|[J]|[kJ]|[kcal]|[kJ/mol]|(kJ/mol)|', concat('|', translate(normalize-space(.), '\u2062\u2063 ', ''), '|')) and preceding::*[not(*)][.!='\u2062' and .!='\u2063'][1][self::m:mn]"
   replace:
   - t: "⠐⠶"
   - x: "BrailleChars(translate(normalize-space(.), '()[]\u2062\u2063 ', ''), 'Japanese')"
-  - t: "⠶⠂"
+  - test:
+      if: "not(following::*[not(*)][.!='\u2062' and .!='\u2063'][1][.='mol' and parent::m:msup])"       # "mol⁻¹" ends the unit
+      then: [t: "⠶⠂"]
+
+-
+  name: chemical-heat-per-mole
+  tag: msup
+  match: "($InFormula or $Chemistry and ancestor-or-self::*[@data-chem-formula or @data-chem-equation or contains(@intent, ':chemical-')]) and *[1][.='mol'] and *[2][translate(., '−\u2062\u2063 ', '-')='-1'] and preceding::*[not(*)][.!='\u2062' and .!='\u2063'][1][.='kJ' or .='J' or .='kcal' or .='cal']"
+  replace:
+  - t: "⠄"
+  - x: "BrailleChars('mol', 'Japanese')"
+  - t: "⠱⠶⠂"
 
 # course: a fraction that is a coefficient isn't enclosed
 -
   name: chemical-coefficient
   tag: mfrac
-  match: "($InFormula or ancestor-or-self::*[@data-chem-formula or @data-chem-equation or contains(@intent, ':chemical-')]) and count(*)=2 and *[1][self::m:mn] and *[2][self::m:mn] and following-sibling::*[1][.='\u2062']"
+  match: "($InFormula or $Chemistry and ancestor-or-self::*[@data-chem-formula or @data-chem-equation or contains(@intent, ':chemical-')]) and count(*)=2 and *[1][self::m:mn] and *[2][self::m:mn] and following::*[not(*)][1][.='\u2062' or .='\u2063']"
   replace:
   - x: "*[1]"
   - t: "⠌"
@@ -262,12 +315,14 @@
   tag: [mo, mrow, mn, mi, mtext]
   match: "$NumberForm='charge'"
   variables:
-  - Sign: "translate(., '0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz\u2062\u2063 ', '')"
-  - Count: "translate(., '+-−\u2062\u2063 ', '')"
+  - Sign: "translate(translate(., '0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz\u2062\u2063 ', ''), '−–－＋', '---+')"
+  - Count: "translate(., '+-−–－＋\u2062\u2063 ', '')"
   replace:
   - t: "⠄"
   - test:
-    - if: "$Sign=''"          # an oxidation number such as "II"
+    - if: ".='0'"             # "π⁰"
+      then: [t: "#", x: "BrailleChars(., 'Japanese')"]
+    - else_if: "$Sign=''"          # an oxidation number such as "II"
       then:
       - t: "⠰⠠"
       - test:
@@ -298,7 +353,7 @@
 -
   name: chemical-subscript
   tag: msub
-  match: "($InFormula or ancestor-or-self::*[@data-chem-formula or @data-chem-equation or contains(@intent, ':chemical-')])"
+  match: "($InFormula or $Chemistry and ancestor-or-self::*[@data-chem-formula or @data-chem-equation or contains(@intent, ':chemical-')])"
   replace:
   - x: "*[1]"
   - test:
@@ -316,17 +371,27 @@
 -
   name: chemical-superscript
   tag: msup
-  match: "($InFormula or ancestor-or-self::*[@data-chem-formula or @data-chem-equation or contains(@intent, ':chemical-')]) and (*[2][translate(., '+-−', '')!=string(.) and (string-length(translate(., '0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz\u2062\u2063 ', ''))=1 or translate(., '+-−\u2062\u2063 ', '')='') and translate(., '+-−0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz\u2062\u2063 ', '')=''] or *[2][translate(., 'IVX', '')='' and .!=''])"
+  match: "($InFormula or $Chemistry and ancestor-or-self::*[@data-chem-formula or @data-chem-equation or contains(@intent, ':chemical-')]) and (*[2][translate(., '+-−–－＋', '')!=string(.) and (string-length(translate(., '0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz\u2062\u2063 ', ''))=1 or translate(., '+-−–－＋\u2062\u2063 ', '')='') and translate(., '+-−–－＋0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz\u2062\u2063 ', '')=''] or *[2][translate(., 'IVX', '')='' and .!=''] or *[2][.='0'] and *[1][translate(., 'enpαβγπμν', '')=''])"
   replace:
   - x: "*[1]"
   - with:
       variables: [NumberForm: "'charge'"]
       replace: [x: "*[2]"]
 
+# "R²" is a second radical, not a square. The short form for "2" is also the parenthesis in a formula.
+-
+  name: chemical-radical-number
+  tag: msup
+  match: "($InFormula or $Chemistry and ancestor-or-self::*[@data-chem-formula or @data-chem-equation or contains(@intent, ':chemical-')]) and *[1][.='R'] and *[2][self::m:mn]"
+  replace:
+  - x: "*[1]"
+  - t: "⠘"
+  - x: "*[2]"
+
 -
   name: chemical-subscript-and-charge
   tag: msubsup
-  match: "($InFormula or ancestor-or-self::*[@data-chem-formula or @data-chem-equation or contains(@intent, ':chemical-')]) and (*[3][translate(., '+-−', '')!=string(.) and (string-length(translate(., '0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz\u2062\u2063 ', ''))=1 or translate(., '+-−\u2062\u2063 ', '')='') and translate(., '+-−0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz\u2062\u2063 ', '')=''] or *[3][translate(., 'IVX', '')='' and .!=''])"
+  match: "($InFormula or $Chemistry and ancestor-or-self::*[@data-chem-formula or @data-chem-equation or contains(@intent, ':chemical-')])"
   replace:
   - x: "*[1]"
   - test:
@@ -340,9 +405,15 @@
     - else_if: "NeedsToBeGrouped(*[2], 'Japanese', false())"
       then: [t: "u⠦", x: "*[2]", t: "⠴"]
       else: [t: "u", x: "*[2]"]
-  - with:
-      variables: [NumberForm: "'charge'"]
-      replace: [x: "*[3]"]
+  - test:
+    - if: "*[3][translate(., '+-−–－＋', '')!=string(.) and (string-length(translate(., '0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz\u2062\u2063 ', ''))=1 or translate(., '+-−–－＋\u2062\u2063 ', '')='') and translate(., '+-−–－＋0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz\u2062\u2063 ', '')=''] or *[3][translate(., 'IVX', '')='' and .!='']"
+      then:
+      - with:
+          variables: [NumberForm: "'charge'"]
+          replace: [x: "*[3]"]
+    - else_if: "NeedsToBeGrouped(*[3], 'Japanese', false())"
+      then: [t: "⠘⠦", x: "*[3]", t: "⠴"]
+      else: [t: "⠘", x: "*[3]"]
 
 # course: the atomic number and the mass number follow the element after one number sign, and the atomic number has lowered digits.
 # 'I' is that number sign. If they are letters, they are written as scripts.
@@ -350,7 +421,7 @@
   name: chemical-nuclide
   tag: mmultiscripts
   match:
-  - "($InFormula or ancestor-or-self::*[@data-chem-formula or @data-chem-equation or contains(@intent, ':chemical-')]) and (m:mprescripts and count(m:mprescripts/following-sibling::*)=2 and count(m:mprescripts/preceding-sibling::*) <= 3 or"
+  - "($InFormula or $Chemistry and ancestor-or-self::*[@data-chem-formula or @data-chem-equation or contains(@intent, ':chemical-')]) and (m:mprescripts and count(m:mprescripts/following-sibling::*)=2 and count(m:mprescripts/preceding-sibling::*) <= 3 or"
   - " count(*)=3 and not(m:mprescripts) or count(*)=4 and *[4][self::m:mprescripts])"
   variables:
   - AtomicNumber: "m:mprescripts/following-sibling::*[1][not(self::m:none) and normalize-space(.)!='']"
@@ -390,7 +461,7 @@
           then: [t: "u⠦", x: "$Count", t: "⠴"]
           else: [t: "u", x: "$Count"]
   - test:
-    - if: "$Charge[translate(., 'IVX', '')='' or translate(., '+-−', '')!=string(.)]"
+    - if: "$Charge[translate(., 'IVX', '')='' or translate(., '+-−–－＋', '')!=string(.)]"
       then:
       - with:
           variables: [NumberForm: "'charge'"]
@@ -456,6 +527,11 @@
   name: unit
   tag: [mi, mtext]
   match:
+  # "A" is not a unit in "2A → B" and "[A][B]"
+  - "not(string-length(.)=1 and translate(., 'ABCDEFGHIJKLMNOPQRSTUVWXYZ', '')='' and"
+  - "    (($InFormula or $Chemistry and ancestor-or-self::*[@data-chem-formula or @data-chem-equation or contains(@intent, ':chemical-')]) or"
+  - "     parent::m:mrow[*[1][.='[']] and (parent::*/preceding-sibling::*[.!='\u2062' and .!='\u2063'][1][*[1][.='[']] or parent::*/following-sibling::*[.!='\u2062' and .!='\u2063'][1][*[1][.='[']] or"
+  - "      ancestor::m:math//m:mrow[count(*)=3 and *[1][.='['] and *[2][self::m:mi and string-length(.)=1 and translate(., 'BDEFGHIMOPQRSTUXYZ', '')='']]))) and ("
   - "contains(@intent, ':unit') or @class='MathML-unit' or"
   - "(contains('|mm|cm|km|nm|μm|mg|kg|mL|dL|kL|kPa|hPa|m²|m³|cm²|cm³|km²|N·m|km/h|m/s|m/s²|g/cm³|kg/m³|', concat('|', translate(normalize-space(.), '／∕⋅', '//·'), '|')) and"
   - " preceding::*[not(*)][1][.='\u2062'] and preceding::*[not(*)][2][self::m:mn]) or"
@@ -463,7 +539,7 @@
   - "((contains('|mm|cm|km|nm|μm|mg|kg|mL|dL|kL|kPa|hPa|m²|m³|cm²|cm³|km²|N·m|km/h|m/s|m/s²|g/cm³|kg/m³|', concat('|', translate(normalize-space(.), '／∕⋅', '//·'), '|')) or"
   - "  contains('|m|s|g|h|N|J|W|V|A|K|C|L|Pa|Hz|mol|', concat('|', ., '|')) and (@mathvariant='normal' or string-length(.)>1 or self::m:mtext)) and"
   - " preceding::*[not(*)][1][.='[' or .='［' or .='〔'] and"
-  - " (following::*[not(*)][1][.=']' or .='］' or .='〕'] or parent::m:msup and not(preceding-sibling::*) and following::*[not(*)][2][.=']' or .='］' or .='〕']))"
+  - " (following::*[not(*)][1][.=']' or .='］' or .='〕'] or parent::m:msup and not(preceding-sibling::*) and following::*[not(*)][2][.=']' or .='］' or .='〕'])))"
   replace:
   - t: "M"
   - x: "BrailleChars(normalize-space(.), 'Japanese')"
