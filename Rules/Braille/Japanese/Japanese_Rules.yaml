@@ -10,6 +10,10 @@
 #    #  -- a number starts here (so that it isn't joined to a number before it)
 #    u  -- lower script indicator
 #    W  -- space
+#    w  -- space, unless there is one already
+#    Q  -- a chemical element, which has a capital sign at the start and after a number
+#    q  -- a letter sign, unless the expression starts here
+#    I  -- number sign for an atomic number in lowered digits; a mass number can follow
 
 -
   name: unicode-override
@@ -23,7 +27,7 @@
   match: "."
   variables:
   - Condition: "''"           # 'lim' or 'sum' inside of the condition written below those signs
-  - NumberForm: "''"          # 'lower' for lowered digits, 'exponent' for the short forms of 2 and 3
+  - NumberForm: "''"          # 'lower' for lowered digits, 'exponent' for the short forms of 2 and 3, 'atoms' and 'charge' in chemistry
   replace: [x: "*"]
 
 -
@@ -31,6 +35,316 @@
   tag: mrow
   match: "not(*)"
   replace: [t: ""]
+
+# Chemistry
+# The Ministry of Education's overview of science braille has the main rules:
+#   https://www.mext.go.jp/content/20231116-mxt_tokubetu01-000032539_36.pdf  (section 1(2); "overview" below)
+# The rest is from the notes of a course for transcribers, which are based on the 2001 edition of the science rules:
+#   http://www5c.biglobe.ne.jp/~obara/tenyaku_rika/rika1.html  (section 4; "course" below)
+# The Braille Authority's note on the 2019 changes says that the signs for chemical formulas stay the same, except for square brackets
+# (section 2(5)): https://braille.jp/_files/00006279/mathsci.pdf
+# These rules come before the ones for math so that they are found first.
+
+# course: symbols of particles always have the letter sign. 'q' becomes that sign unless the expression starts here.
+-
+  name: chemical-particle
+  tag: mi
+  match: "ancestor-or-self::*[@data-chem-formula or @data-chem-equation] and string-length(.)=1 and translate(., 'enpαβγπμν', '')='' and (parent::m:msup or parent::m:msubsup or parent::m:mmultiscripts) and not(preceding-sibling::*)"
+  replace:
+  - t: "q"
+  - x: "BrailleChars(., 'Japanese')"
+
+# overview: only the first element of a formula or the one after a coefficient has a capital sign.
+# 'Q' becomes the capital sign at the start and after a number.
+# course: R (a radical) isn't an element, so it always has a capital sign.
+-
+  name: chemical-element
+  tag: mi
+  match: "@data-chem-element and translate(substring(., 1, 1), 'ABCDEFGHIJKLMNOPQRSTUVWXYZ', '')='' and string-length(.) < 3"
+  replace:
+  - test:
+      if:
+      - ".='R' or preceding::*[not(*)][.!='\u2062' and .!='\u2063'][1][.='Δ' or .='∆'] or ancestor::m:mtd and not(preceding-sibling::*) or"
+      - "preceding::*[not(*)][1][.='\u2062'] and"        # a coefficient that is a letter
+      - " preceding::*[not(*)][2][self::m:mi and not(@data-chem-element) and not(ancestor::*[self::m:msub or self::m:msup or self::m:msubsup or self::m:mmultiscripts])]"
+      then: [t: "C"]
+      else: [t: "Q"]
+  - x: "BrailleChars(translate(., 'ABCDEFGHIJKLMNOPQRSTUVWXYZ', 'abcdefghijklmnopqrstuvwxyz'), 'Japanese')"
+
+# overview: the parentheses are different from the ones in math
+-
+  name: chemical-parenthesis
+  tag: mo
+  match: "ancestor-or-self::*[@data-chem-formula or @data-chem-equation] and (.='(' or .=')')"
+  replace:
+  - test:
+      if: ".='('"
+      then: [t: "⠣"]
+      else: [t: "⠜"]
+
+# overview: the double bond. course: the other bonds, the hydrogen bond, and the dot
+-
+  name: chemical-bond
+  tag: mo
+  match: "ancestor-or-self::*[@data-chem-formula or @data-chem-equation] and (@data-chemical-bond or @data-chem-formula-op) and translate(., '-−–‐=≡⋯…⋅·∙•', '')='' and .!='' and not(following-sibling::*[1][self::m:mn] and translate(., '-−', '')='')"
+  replace:
+  - test:
+    - if: ".='='"
+      then: [t: "⠘"]
+    - else_if: ".='≡'"
+      then: [t: "⠸"]
+    - else_if: ".='⋯' or .='…'"
+      then: [t: "⠈⠈"]
+    - else_if: "translate(., '⋅·∙•', '')=''"
+      then: [t: "⠐"]
+      else: [t: "⠈"]
+
+# overview: a space on both sides keeps signs from being read as lowered digits. 'w' is a space that isn't doubled.
+-
+  name: chemical-equation-operator
+  tag: mo
+  match:
+  - "(@data-chem-equation-op or ancestor::*[@data-chem-equation]) and not(@data-chemical-bond) and translate(., '+-−=→⟶←⟵↔⇌⇄⇆⇋', '')='' and .!='' and"
+  - "not(ancestor::*[self::m:msub or self::m:msup or self::m:msubsup or self::m:mmultiscripts]) and"
+  - "(preceding-sibling::* or not(contains('+-−', .)))"       # not the sign of a number
+  replace:
+  - t: "w"
+  - x: "BrailleChars(., 'Japanese')"
+  - t: "w"
+
+# Transcribers draw an arrow that has words above or below it (course). Here the words follow the arrow.
+-
+  name: chemical-arrow-with-conditions
+  tag: [mover, munder, munderover]
+  match: "ancestor-or-self::*[@data-chem-formula or @data-chem-equation] and *[1][self::m:mo][translate(., '=→⟶←⟵↔⇌⇄⇆⇋', '')='']"
+  replace:
+  - t: "w"
+  - x: "BrailleChars(*[1], 'Japanese')"
+  - t: "w"
+  - x: "*[2]"
+  - t: "w"
+  - test:
+      if: "*[3]"
+      then:
+      - x: "*[3]"
+      - t: "w"
+
+# The change in enthalpy after a reaction is an expression of its own.
+-
+  name: enthalpy-after-reaction
+  tag: mi
+  match: "ancestor-or-self::*[@data-chem-formula or @data-chem-equation] and (.='Δ' or .='∆') and preceding::*[not(*)] and following::*[not(*)][.!='\u2062' and .!='\u2063'][1][.='H']"
+  replace: [t: "wC", x: "BrailleChars('δ', 'Japanese')"]
+
+# course: a gas is given off, or a solid forms
+-
+  name: chemical-gas-or-precipitate
+  tag: mo
+  match: "ancestor-or-self::*[@data-chem-formula or @data-chem-equation] and (.='↑' or .='↓')"
+  replace:
+  - test:
+      if: ".='↑'"
+      then: [t: "⠼"]
+      else: [t: "⠹"]
+
+# course: the state of a substance, or its name, follows a space. It is in the parentheses for words.
+-
+  name: chemical-state
+  tag: mrow
+  match: "ancestor-or-self::*[@data-chem-formula or @data-chem-equation] and count(*)=3 and *[1][.='('] and *[3][.=')'] and *[2][not(*)] and contains('|s|l|g|aq|', concat('|', normalize-space(*[2]), '|'))"
+  replace:
+  - t: "w⠶⠰"
+  - x: "BrailleChars(normalize-space(*[2]), 'Japanese')"
+  - t: "⠶"
+
+-
+  name: chemical-name
+  tag: mrow
+  match: "ancestor-or-self::*[@data-chem-formula or @data-chem-equation] and count(*)=3 and *[1][.='('] and *[3][.=')'] and *[2][self::m:mtext or self::m:mi and not(@data-chem-element)] and translate(*[2], 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+-−', '')=string(*[2])"
+  replace:
+  - t: "w"
+  - x: "*[2]"
+
+-
+  name: chemical-state-or-name
+  tag: [mtext, mi]
+  match: "ancestor-or-self::*[@data-chem-formula or @data-chem-equation] and starts-with(translate(normalize-space(.), '（）', '()'), '(') and substring(translate(normalize-space(.), '（）', '()'), string-length(normalize-space(.)))=')'"
+  variables:
+  - Word: "translate(normalize-space(.), '（）()', '')"
+  replace:
+  - t: "w"
+  - test:
+      if: "contains('|s|l|g|aq|', concat('|', $Word, '|'))"
+      then:
+      - t: "⠶⠰"
+      - x: "BrailleChars($Word, 'Japanese')"
+      - t: "⠶"
+      else: [x: "BrailleChars($Word, 'Japanese')"]
+
+# course: "aq" that belongs to a formula is written like a state
+-
+  name: chemical-water
+  tag: [mi, mtext]
+  match: "ancestor-or-self::*[@data-chem-formula or @data-chem-equation] and normalize-space(.)='aq'"
+  replace:
+  - test:
+      if: "preceding::*[not(*)][1][.='\u2063' or .='\u2062' or self::m:mn or self::m:mi or .=')']"
+      then: [t: "w⠶⠰L⠁L⠟⠶"]
+      else: [t: "qL⠁L⠟"]
+
+# course and 2019 changes: the heat of a reaction has its unit in unit brackets
+-
+  name: chemical-heat-unit
+  tag: [mi, mtext, mrow]
+  match: "ancestor-or-self::*[@data-chem-formula or @data-chem-equation] and contains('|J|kJ|cal|kcal|kJ/mol|J/mol|(J)|(kJ)|(kcal)|[J]|[kJ]|[kcal]|[kJ/mol]|(kJ/mol)|', concat('|', translate(normalize-space(.), '\u2062\u2063 ', ''), '|')) and preceding::*[not(*)][.!='\u2062' and .!='\u2063'][1][self::m:mn]"
+  replace:
+  - t: "⠐⠶"
+  - x: "BrailleChars(translate(normalize-space(.), '()[]\u2062\u2063 ', ''), 'Japanese')"
+  - t: "⠶⠂"
+
+# course: a fraction that is a coefficient isn't enclosed
+-
+  name: chemical-coefficient
+  tag: mfrac
+  match: "ancestor-or-self::*[@data-chem-formula or @data-chem-equation] and count(*)=2 and *[1][self::m:mn] and *[2][self::m:mn] and following-sibling::*[1][.='\u2062']"
+  replace:
+  - x: "*[1]"
+  - t: "⠌"
+  - x: "*[2]"
+
+# overview: the number of atoms is written with lowered digits
+-
+  name: chemical-atom-count
+  tag: mn
+  match: "$NumberForm='atoms'"
+  replace: [x: "BrailleChars(translate(., '0123456789', '\ue000\ue001\ue002\ue003\ue004\ue005\ue006\ue007\ue008\ue009'), 'Japanese')"]
+
+# overview: a charge is dot 3 and one sign for each unit of charge. course: from 4 on, or if it is a letter, it is written as in print
+-
+  name: chemical-charge
+  tag: [mo, mrow, mn, mi, mtext]
+  match: "$NumberForm='charge'"
+  variables:
+  - Sign: "translate(., '0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz\u2062\u2063 ', '')"
+  - Count: "translate(., '+-−\u2062\u2063 ', '')"
+  replace:
+  - t: "⠄"
+  - test:
+    - if: "$Sign=''"          # an oxidation number such as "II"
+      then:
+      - t: "⠰⠠"
+      - test:
+          if: "string-length($Count) > 1"
+          then: [t: "⠠"]
+      - x: "BrailleChars(translate($Count, 'ABCDEFGHIJKLMNOPQRSTUVWXYZ', 'abcdefghijklmnopqrstuvwxyz'), 'Japanese')"
+    - else_if: "$Count='2'"
+      then: [x: "BrailleChars($Sign, 'Japanese')", x: "BrailleChars($Sign, 'Japanese')"]
+    - else_if: "$Count='3'"
+      then: [x: "BrailleChars($Sign, 'Japanese')", x: "BrailleChars($Sign, 'Japanese')", x: "BrailleChars($Sign, 'Japanese')"]
+    - else_if: "$Count='' or $Count='1'"
+      then: [x: "BrailleChars($Sign, 'Japanese')"]
+    - else_if: "translate($Count, '0123456789', '')=''"
+      then: [t: "#", x: "BrailleChars($Count, 'Japanese')", x: "BrailleChars($Sign, 'Japanese')"]
+      else: [x: "BrailleChars($Count, 'Japanese')", x: "BrailleChars($Sign, 'Japanese')"]
+
+-
+  name: chemical-subscript
+  tag: msub
+  match: "ancestor-or-self::*[@data-chem-formula or @data-chem-equation]"
+  replace:
+  - x: "*[1]"
+  - test:
+    - if: "*[2][self::m:mn and translate(., '0123456789', '')='']"
+      then:
+      - with:
+          variables: [NumberForm: "'atoms'"]
+          replace: [x: "*[2]"]
+    - else_if: "*[2][self::m:mrow and count(*)=3 and *[1][.='('] and *[3][.=')'] or self::m:mtext]"
+      then: [x: "*[2]"]
+    - else_if: "NeedsToBeGrouped(*[2], 'Japanese', false())"
+      then: [t: "u⠦", x: "*[2]", t: "⠴"]
+      else: [t: "u", x: "*[2]"]
+
+-
+  name: chemical-superscript
+  tag: msup
+  match: "ancestor-or-self::*[@data-chem-formula or @data-chem-equation] and (*[2][translate(., '0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz\u2062\u2063 ', '')!='' and string-length(translate(., '0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz\u2062\u2063 ', ''))=1 and translate(., '+-−0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz\u2062\u2063 ', '')=''] or *[2][translate(., 'IVX', '')='' and .!=''])"
+  replace:
+  - x: "*[1]"
+  - with:
+      variables: [NumberForm: "'charge'"]
+      replace: [x: "*[2]"]
+
+-
+  name: chemical-subscript-and-charge
+  tag: msubsup
+  match: "ancestor-or-self::*[@data-chem-formula or @data-chem-equation] and (*[3][translate(., '0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz\u2062\u2063 ', '')!='' and string-length(translate(., '0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz\u2062\u2063 ', ''))=1 and translate(., '+-−0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz\u2062\u2063 ', '')=''] or *[3][translate(., 'IVX', '')='' and .!=''])"
+  replace:
+  - x: "*[1]"
+  - test:
+    - if: "*[2][self::m:mn and translate(., '0123456789', '')='']"
+      then:
+      - with:
+          variables: [NumberForm: "'atoms'"]
+          replace: [x: "*[2]"]
+    - else_if: "*[2][self::m:mrow and count(*)=3 and *[1][.='('] and *[3][.=')'] or self::m:mtext]"
+      then: [x: "*[2]"]
+    - else_if: "NeedsToBeGrouped(*[2], 'Japanese', false())"
+      then: [t: "u⠦", x: "*[2]", t: "⠴"]
+      else: [t: "u", x: "*[2]"]
+  - with:
+      variables: [NumberForm: "'charge'"]
+      replace: [x: "*[3]"]
+
+# course: the atomic number and the mass number follow the element after one number sign, and the atomic number has lowered digits.
+# 'I' is that number sign. If they are letters, they are written as scripts.
+-
+  name: chemical-nuclide
+  tag: mmultiscripts
+  match: "ancestor-or-self::*[@data-chem-formula or @data-chem-equation] and m:mprescripts and count(m:mprescripts/following-sibling::*)=2 and count(m:mprescripts/preceding-sibling::*) <= 3"
+  variables:
+  - AtomicNumber: "m:mprescripts/following-sibling::*[1][not(self::m:none) and normalize-space(.)!='']"
+  - MassNumber: "m:mprescripts/following-sibling::*[2][not(self::m:none) and normalize-space(.)!='']"
+  - Count: "m:mprescripts/preceding-sibling::*[position()=2 and count(../m:mprescripts/preceding-sibling::*)=3][not(self::m:none) and normalize-space(.)!='']"
+  - Charge: "m:mprescripts/preceding-sibling::*[position()=1 and count(../m:mprescripts/preceding-sibling::*)=3][not(self::m:none) and normalize-space(.)!='']"
+  replace:
+  - x: "*[1]"
+  - test:
+    - if: "$AtomicNumber[self::m:mn]"
+      then:
+      - t: "I"
+      - with:
+          variables: [NumberForm: "'atoms'"]
+          replace: [x: "$AtomicNumber"]
+    - else_if: "$AtomicNumber"
+      then: [t: "u", x: "$AtomicNumber"]
+  - test:
+    - if: "$MassNumber[self::m:mn] and $AtomicNumber[self::m:mn]"
+      then: [x: "BrailleChars($MassNumber, 'Japanese')"]
+    - else_if: "$MassNumber[self::m:mn]"
+      then: [x: "$MassNumber"]
+    - else_if: "$MassNumber"
+      then: [t: "⠘", x: "$MassNumber"]
+  - test:
+      if: "$Count"
+      then:
+      - test:
+        - if: "$Count[self::m:mn and translate(., '0123456789', '')='']"
+          then:
+          - with:
+              variables: [NumberForm: "'atoms'"]
+              replace: [x: "$Count"]
+        - else_if: "$Count[self::m:mrow and count(*)=3 and *[1][.='('] and *[3][.=')'] or self::m:mtext]"
+          then: [x: "$Count"]
+        - else_if: "NeedsToBeGrouped($Count, 'Japanese', false())"
+          then: [t: "u⠦", x: "$Count", t: "⠴"]
+          else: [t: "u", x: "$Count"]
+  - test:
+      if: "$Charge"
+      then:
+      - with:
+          variables: [NumberForm: "'charge'"]
+          replace: [x: "$Charge"]
 
 # Leaves
 

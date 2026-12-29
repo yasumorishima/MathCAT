@@ -3459,6 +3459,33 @@ fn japanese_cleanup(_pref_manager: Ref<PreferenceManager>, raw_braille: String) 
                         result.push('⠄');
                     }
                 },
+                'Q' => {
+                    if result.is_empty() || after_number {
+                        result.push('⠠');
+                    }
+                    (in_number, after_number) = (false, false);
+                },
+                'q' => {
+                    if !result.is_empty() {
+                        result.push('⠰');
+                    }
+                    (in_number, after_number) = (false, false);
+                },
+                'I' => {
+                    // the atomic number has lowered digits, and the mass number goes on after it without a number sign
+                    result.push('⠼');
+                    while let Some(digit) = chars.next_if(|&digit| "⠂⠆⠒⠲⠢⠖⠶⠦⠔⠴".contains(unhighlight(digit))) {
+                        result.push(digit);
+                    }
+                    (in_number, after_number) = (true, true);
+                },
+                'w' => {
+                    if !result.ends_with('⠀') {
+                        result.push('⠀');
+                    }
+                    chars.next_if_eq(&'W');         // some signs have their own spaces
+                    (in_number, after_number) = (false, false);
+                },
                 'J' | 'K' => {                      // start and end of Japanese words
                     result.push('⠶');
                     (in_number, after_number) = (false, false);
