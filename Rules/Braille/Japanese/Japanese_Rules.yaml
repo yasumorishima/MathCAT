@@ -27,7 +27,7 @@
   match: "."
   variables:
   # MathCAT also finds chemistry in "BC=CH", which is about line segments if the letters are italic, and in "∠COH" and "[C₁ C₂]"
-  - Chemistry: "descendant-or-self::*[contains(@intent, ':chemical-')] or not(descendant::m:mo[.!='' and translate(., '∠▱⊥∥', '')=''] or descendant::m:msub[*[1][self::m:mi and string-length(.)=1 and not(@mathvariant='normal')] and *[2][.='1']]) and descendant::*[self::m:mi and (string-length(.) > 1 or @mathvariant='normal') or self::m:mtext or self::m:msub or self::m:msup or self::m:msubsup or self::m:mmultiscripts or self::m:mo[.!='' and translate(., '≡→⟶←⟵↔⟷⇌⇄⇆⇋⥂⥃⥄🣑', '')='']]"
+  - Chemistry: "descendant-or-self::*[contains(@intent, ':chemical-')] or not(descendant::m:mo[.!='' and translate(., '∠▱⊥', '')='' or .='∥' and not(ancestor::m:math//m:mo[.='|' or .='∣'])] or descendant::m:msub[*[1][self::m:mi and string-length(.)=1 and not(@mathvariant='normal')] and *[2][.='1']]) and descendant::*[self::m:mi and (string-length(.) > 1 or @mathvariant='normal') or self::m:mtext or self::m:msub or self::m:msup or self::m:msubsup or self::m:mmultiscripts or self::m:mo[.!='' and translate(., '≡→⟶←⟵↔⟷⇌⇄⇆⇋⥂⥃⥄🣑', '')='']]"
   - Condition: "''"           # 'lim' or 'sum' inside of the condition written below those signs
   - InFormula: "false()"     # in a concentration such as [H⁺]; formulas that MathCAT finds have attributes
   - NumberForm: "''"          # 'lower' for lowered digits, 'exponent' for the short forms of 2 and 3, 'atoms' and 'charge' in chemistry
@@ -75,6 +75,9 @@
   - test:
       if:
       - ".='R' or preceding::*[not(*)][.!='\u2062' and .!='\u2063'][1][.='Δ' or .='∆'] or"
+      # each substance in a battery
+      - "preceding::*[not(*)][.!='\u2061' and .!='\u2062' and .!='\u2063'][1][.='|' or .='∣' or .='‖' or .='∥' or .=','] or"
+      - "ancestor::m:math//m:mo[.='|' or .='∣'] and preceding::*[not(*)][.!='\u2061' and .!='\u2062' and .!='\u2063'][1][.=')'] and preceding::*[not(*)][.!='\u2061' and .!='\u2062' and .!='\u2063'][2][.='+' or .='-' or .='−'] and preceding::*[not(*)][.!='\u2061' and .!='\u2062' and .!='\u2063'][3][.='('] or"
       # after a coefficient that is a letter, a fraction, or in parentheses
       - "preceding::*[not(*)][.!='\u2062' and .!='\u2063'][1][self::m:mi and string-length(.)=1 and translate(., 'ABCDEFGHIJKLMNOPQRSTUVWXYZ⋯…・', '')=string(.) and not(ancestor::*[self::m:msub or self::m:msup or self::m:msubsup or self::m:mmultiscripts])] or"
       - "ancestor-or-self::*[preceding-sibling::*[.!='\u2062' and .!='\u2063']][1]/preceding-sibling::*[.!='\u2062' and .!='\u2063'][1][self::m:mfrac or self::m:mrow and count(*)=3 and *[1][.='('] and *[2][self::m:mrow] and translate(., 'ABCDEFGHIJKLMNOPQRSTUVWXYZ', '')=string(.)]"
@@ -119,6 +122,59 @@
   - test:
       if: "parent::m:mlabeledtr and not(preceding-sibling::*)"
       then: [t: "X"]
+
+# course: an atom with a label, such as the isotope in "*CO₂" or an asymmetric carbon, is enclosed
+-
+  name: chemical-label
+  tag: mmultiscripts
+  match: "($InFormula or $Chemistry and ancestor-or-self::*[@data-chem-formula or @data-chem-equation or contains(@intent, ':chemical-')]) and count(*)=4 and *[2][self::m:mprescripts] and *[3][self::m:none] and *[4][.!='' and translate(., '*∗＊', '')='']"
+  replace: [t: "⠣", x: "*[1]", t: "⠜"]
+
+-
+  name: chemical-label
+  tag: msup
+  match: "($InFormula or $Chemistry and ancestor-or-self::*[@data-chem-formula or @data-chem-equation or contains(@intent, ':chemical-')]) and *[1][.='C'] and *[2][.='*' or .='∗' or .='＊']"
+  replace: [t: "⠣", x: "*[1]", t: "⠜"]
+
+# course: a battery, such as "(−) Zn | H₂SO₄ | Cu (+)". The line is where an electrode and an electrolyte meet. Two lines are a salt bridge.
+-
+  name: battery-terminal
+  tag: mrow
+  match: "($InFormula or $Chemistry and ancestor-or-self::*[@data-chem-formula or @data-chem-equation or contains(@intent, ':chemical-')]) and ancestor::m:math//m:mo[.='|' or .='∣'] and count(*)=3 and *[1][.='('] and *[2][.='+' or .='-' or .='−'] and *[3][.=')']"
+  replace:
+  - test:
+      if: "preceding::*[not(*)][.!='']"
+      then: [t: "w"]
+  - t: "⠦"
+  - x: "BrailleChars(*[2], 'Japanese')"
+  - t: "⠴"
+  - test:
+      if: "following::*[not(*)][.!='']"
+      then: [t: "w"]
+
+-
+  name: battery-line
+  tag: mo
+  match: "($InFormula or $Chemistry and ancestor-or-self::*[@data-chem-formula or @data-chem-equation or contains(@intent, ':chemical-')]) and (.='|' or .='∣' or .='‖' or .='∥')"
+  replace:
+  - test:
+    - if: "(.='|' or .='∣') and preceding::*[not(*)][.!='\u2062' and .!='\u2063'][1][.='|' or .='∣']"        # the second line of a salt bridge
+      then: [t: "w"]
+    - else_if: ".='‖' or .='∥' or following::*[not(*)][.!='\u2062' and .!='\u2063'][1][.='|' or .='∣']"
+      then: [t: "w⠸⠇w"]
+      else: [t: "w⠸w"]
+
+-
+  name: battery-comma
+  tag: mo
+  match: "($InFormula or $Chemistry and ancestor-or-self::*[@data-chem-formula or @data-chem-equation or contains(@intent, ':chemical-')]) and .=',' and ancestor::m:math//m:mo[.='|' or .='∣']"
+  replace: [t: "w"]
+
+-
+  name: battery-words
+  tag: mtext
+  match: "($InFormula or $Chemistry and ancestor-or-self::*[@data-chem-formula or @data-chem-equation or contains(@intent, ':chemical-')]) and ancestor::m:math//m:mo[.='|' or .='∣'] and translate(., 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789()（）', '')=string(.) and preceding::*[not(*)][.!='\u2062' and .!='\u2063'][1][self::m:mi or self::m:mn]"
+  replace: [t: "w", x: "BrailleChars(., 'Japanese')"]
 
 # overview: the parentheses are different from the ones in math
 -
@@ -280,7 +336,7 @@
   - t: "⠐⠶"
   - x: "BrailleChars(translate(normalize-space(.), '()[]\u2062\u2063 ', ''), 'Japanese')"
   - test:
-      if: "not(following::*[not(*)][.!='\u2062' and .!='\u2063'][1][.='mol' and parent::m:msup])"       # "mol⁻¹" ends the unit
+      if: "not(translate(., '()[]', '')=string(.) and following::*[not(*)][.!='\u2062' and .!='\u2063'][1][.='mol' and parent::m:msup])"       # "mol⁻¹" ends the unit
       then: [t: "⠶⠂"]
 
 -
@@ -371,7 +427,7 @@
 -
   name: chemical-superscript
   tag: msup
-  match: "($InFormula or $Chemistry and ancestor-or-self::*[@data-chem-formula or @data-chem-equation or contains(@intent, ':chemical-')]) and (*[2][translate(., '+-−–－＋', '')!=string(.) and (string-length(translate(., '0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz\u2062\u2063 ', ''))=1 or translate(., '+-−–－＋\u2062\u2063 ', '')='') and translate(., '+-−–－＋0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz\u2062\u2063 ', '')=''] or *[2][translate(., 'IVX', '')='' and .!=''] or *[2][.='0'] and *[1][translate(., 'enpαβγπμν', '')=''])"
+  match: "($InFormula or $Chemistry and ancestor-or-self::*[@data-chem-formula or @data-chem-equation or contains(@intent, ':chemical-')]) and not(*[1][.='mol']) and (*[2][translate(., '+-−–－＋', '')!=string(.) and (string-length(translate(., '0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz\u2062\u2063 ', ''))=1 or translate(., '+-−–－＋\u2062\u2063 ', '')='') and translate(., '+-−–－＋0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz\u2062\u2063 ', '')=''] or *[2][translate(., 'IVX', '')='' and .!=''] or *[2][.='0'] and *[1][translate(., 'enpαβγπμν', '')=''])"
   replace:
   - x: "*[1]"
   - with:
@@ -528,11 +584,11 @@
   tag: [mi, mtext]
   match:
   # "A" is not a unit in "2A → B" and "[A][B]"
-  - "not(string-length(.)=1 and translate(., 'ABCDEFGHIJKLMNOPQRSTUVWXYZ', '')='' and"
+  - "@class='MathML-unit' or not(string-length(.)=1 and translate(., 'ABCDEFGHIJKLMNOPQRSTUVWXYZ', '')='' and"
   - "    (($InFormula or $Chemistry and ancestor-or-self::*[@data-chem-formula or @data-chem-equation or contains(@intent, ':chemical-')]) or"
   - "     parent::m:mrow[*[1][.='[']] and (parent::*/preceding-sibling::*[.!='\u2062' and .!='\u2063'][1][*[1][.='[']] or parent::*/following-sibling::*[.!='\u2062' and .!='\u2063'][1][*[1][.='[']] or"
   - "      ancestor::m:math//m:mrow[count(*)=3 and *[1][.='['] and *[2][self::m:mi and string-length(.)=1 and translate(., 'BDEFGHIMOPQRSTUXYZ', '')='']]))) and ("
-  - "contains(@intent, ':unit') or @class='MathML-unit' or"
+  - "contains(@intent, ':unit') or"
   - "(contains('|mm|cm|km|nm|μm|mg|kg|mL|dL|kL|kPa|hPa|m²|m³|cm²|cm³|km²|N·m|km/h|m/s|m/s²|g/cm³|kg/m³|', concat('|', translate(normalize-space(.), '／∕⋅', '//·'), '|')) and"
   - " preceding::*[not(*)][1][.='\u2062'] and preceding::*[not(*)][2][self::m:mn]) or"
   - "(contains('|m|s|g|h|', concat('|', ., '|')) and @mathvariant='normal' and preceding::*[not(*)][1][.='\u2062'] and preceding::*[not(*)][2][self::m:mn]) or"

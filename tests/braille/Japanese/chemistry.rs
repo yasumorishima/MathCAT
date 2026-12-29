@@ -743,3 +743,94 @@ fn chem_heat_per_mole() -> Result<()> {
     let expr = r#"<math intent=":chemical-equation"><mi mathvariant="normal">C</mi><mo>+</mo><msub><mi mathvariant="normal">O</mi><mn>2</mn></msub><mo>=</mo><mi mathvariant="normal">C</mi><msub><mi mathvariant="normal">O</mi><mn>2</mn></msub><mo>+</mo><mn>394</mn><mi mathvariant="normal">kJ</mi><msup><mi mathvariant="normal">mol</mi><mn>-1</mn></msup></math>"#;
     return test_braille("Japanese", expr, "⠰⠠⠉⠀⠢⠀⠕⠆⠀⠒⠒⠀⠉⠕⠆⠀⠢⠀⠼⠉⠊⠙⠐⠶⠅⠠⠚⠄⠍⠕⠇⠱⠶⠂");
 }
+
+#[test]
+fn chem_label_isotope() -> Result<()> {
+    // course
+    let expr = r#"<math intent=":chemical-formula"><msup><mrow/><mo>*</mo></msup><mi mathvariant="normal">C</mi><msub><mi mathvariant="normal">O</mi><mn>2</mn></msub></math>"#;
+    return test_braille("Japanese", expr, "⠰⠣⠉⠜⠕⠆");
+}
+
+#[test]
+fn chem_label_asymmetric_carbon() -> Result<()> {
+    // course
+    let expr = r#"<math intent=":chemical-formula"><mi mathvariant="normal">H</mi><msup><mi mathvariant="normal">C</mi><mo>*</mo></msup><mi mathvariant="normal">O</mi><mi mathvariant="normal">H</mi></math>"#;
+    return test_braille("Japanese", expr, "⠰⠠⠓⠣⠉⠜⠕⠓");
+}
+
+#[test]
+fn chem_battery() -> Result<()> {
+    // course
+    let expr = r#"<math intent=":chemical-formula"><mo>(</mo><mo>−</mo><mo>)</mo><mi mathvariant="normal">Zn</mi><mo>|</mo><mi mathvariant="normal">N</mi><msub><mi mathvariant="normal">H</mi><mn>4</mn></msub><mi mathvariant="normal">Cl</mi><mtext>ほうわ ようえき</mtext><mo>|</mo><mi mathvariant="normal">Mn</mi><msub><mi mathvariant="normal">O</mi><mn>2</mn></msub><mo>,</mo><mi mathvariant="normal">C</mi><mo>(</mo><mo>+</mo><mo>)</mo></math>"#;
+    return test_braille("Japanese", expr, "⠰⠦⠔⠴⠀⠠⠵⠝⠀⠸⠀⠠⠝⠓⠲⠉⠇⠀⠶⠮⠒⠄⠀⠜⠒⠋⠣⠶⠀⠸⠀⠠⠍⠝⠕⠆⠀⠠⠉⠀⠦⠢⠴");
+}
+
+#[test]
+fn chem_battery_sulfuric_acid() -> Result<()> {
+    // course
+    let expr = r#"<math intent=":chemical-formula"><mo>(</mo><mo>−</mo><mo>)</mo><mi mathvariant="normal">Zn</mi><mo>|</mo><msub><mi mathvariant="normal">H</mi><mn>2</mn></msub><mi mathvariant="normal">S</mi><msub><mi mathvariant="normal">O</mi><mn>4</mn></msub><mi mathvariant="normal">aq</mi><mo>|</mo><mi mathvariant="normal">Cu</mi><mo>(</mo><mo>+</mo><mo>)</mo></math>"#;
+    return test_braille("Japanese", expr, "⠰⠦⠔⠴⠀⠠⠵⠝⠀⠸⠀⠠⠓⠆⠎⠕⠲⠀⠶⠰⠁⠟⠶⠀⠸⠀⠠⠉⠥⠀⠦⠢⠴");
+}
+
+#[test]
+fn chem_salt_bridge() -> Result<()> {
+    // course
+    let expr = r#"<math intent=":chemical-equation"><mi mathvariant="normal">Zn</mi><mo>|</mo><msup><mi mathvariant="normal">Zn</mi><mrow><mn>2</mn><mo>+</mo></mrow></msup><mo>‖</mo><msup><mi mathvariant="normal">Cu</mi><mrow><mn>2</mn><mo>+</mo></mrow></msup><mo>|</mo><mi mathvariant="normal">Cu</mi></math>"#;
+    return test_braille("Japanese", expr, "⠰⠠⠵⠝⠀⠸⠀⠠⠵⠝⠄⠢⠢⠀⠸⠇⠀⠠⠉⠥⠄⠢⠢⠀⠸⠀⠠⠉⠥");
+}
+
+#[test]
+fn chem_salt_bridge_two_lines() -> Result<()> {
+    // course
+    let expr = r#"<math><mi mathvariant="normal">Zn</mi><mo>|</mo><msup><mi mathvariant="normal">Zn</mi><mrow><mn>2</mn><mo>+</mo></mrow></msup><mo>|</mo><mo>|</mo><msup><mi mathvariant="normal">Cu</mi><mrow><mn>2</mn><mo>+</mo></mrow></msup><mo>|</mo><mi mathvariant="normal">Cu</mi></math>"#;
+    return test_braille("Japanese", expr, "⠰⠠⠵⠝⠀⠸⠀⠠⠵⠝⠄⠢⠢⠀⠸⠇⠀⠠⠉⠥⠄⠢⠢⠀⠸⠀⠠⠉⠥");
+}
+
+#[test]
+fn chem_salt_bridge_parallel() -> Result<()> {
+    // course
+    let expr = r#"<math><mi mathvariant="normal">Zn</mi><mo>|</mo><msup><mi mathvariant="normal">Zn</mi><mrow><mn>2</mn><mo>+</mo></mrow></msup><mo>∥</mo><msup><mi mathvariant="normal">Cu</mi><mrow><mn>2</mn><mo>+</mo></mrow></msup><mo>|</mo><mi mathvariant="normal">Cu</mi></math>"#;
+    return test_braille("Japanese", expr, "⠰⠠⠵⠝⠀⠸⠀⠠⠵⠝⠄⠢⠢⠀⠸⠇⠀⠠⠉⠥⠄⠢⠢⠀⠸⠀⠠⠉⠥");
+}
+
+#[test]
+fn chem_heat_parentheses_per_mole() -> Result<()> {
+    // The unit bracket is closed.
+    let expr = r#"<math intent=":chemical-equation"><mi mathvariant="normal">C</mi><mo>+</mo><msub><mi mathvariant="normal">O</mi><mn>2</mn></msub><mo>=</mo><mi mathvariant="normal">C</mi><msub><mi mathvariant="normal">O</mi><mn>2</mn></msub><mo>+</mo><mn>394</mn><mrow><mo>(</mo><mi mathvariant="normal">kJ</mi><mo>)</mo></mrow><msup><mi mathvariant="normal">mol</mi><mn>-1</mn></msup></math>"#;
+    return test_braille("Japanese", expr, "⠰⠠⠉⠀⠢⠀⠕⠆⠀⠒⠒⠀⠉⠕⠆⠀⠢⠀⠼⠉⠊⠙⠐⠶⠅⠠⠚⠶⠂⠰⠍⠕⠇⠱");
+}
+
+#[test]
+fn chem_math_absolute_value() -> Result<()> {
+    // Not chemistry
+    let expr = r#"<math><mo>|</mo><mi>C</mi><mo>|</mo><mo>=</mo><mo>|</mo><mi>H</mi><mo>|</mo></math>"#;
+    return test_braille("Japanese", expr, "⠰⠳⠠⠉⠳⠒⠒⠳⠠⠓⠳");
+}
+
+#[test]
+fn chem_math_absolute_value_scripts() -> Result<()> {
+    // Not chemistry
+    let expr = r#"<math><mo>|</mo><msub><mi>C</mi><mn>1</mn></msub><mo>+</mo><msub><mi>C</mi><mn>2</mn></msub><mo>|</mo></math>"#;
+    return test_braille("Japanese", expr, "⠰⠳⠠⠉⠠⠂⠢⠠⠉⠠⠆⠳");
+}
+
+#[test]
+fn chem_math_parallel() -> Result<()> {
+    // Not chemistry
+    let expr = r#"<math><mi mathvariant="normal">B</mi><mi mathvariant="normal">C</mi><mo>∥</mo><mi mathvariant="normal">N</mi><mi mathvariant="normal">O</mi></math>"#;
+    return test_braille("Japanese", expr, "⠰⠠⠠⠃⠉⠰⠆⠠⠠⠝⠕");
+}
+
+#[test]
+fn chem_math_divides() -> Result<()> {
+    // Not chemistry
+    let expr = r#"<math><mi>H</mi><mo>|</mo><mi>C</mi></math>"#;
+    return test_braille("Japanese", expr, "⠰⠠⠓⠸⠀⠠⠉");
+}
+
+#[test]
+fn chem_math_conditional() -> Result<()> {
+    // Not chemistry
+    let expr = r#"<math><mi>P</mi><mrow><mo>(</mo><mi>B</mi><mo>|</mo><mi>C</mi><mo>)</mo></mrow></math>"#;
+    return test_braille("Japanese", expr, "⠰⠠⠏⠦⠠⠃⠸⠀⠠⠉⠴");
+}
