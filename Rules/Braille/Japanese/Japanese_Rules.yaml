@@ -301,6 +301,18 @@
   - t: "w"
   - x: "*[2]"
 
+# overview: a group in parentheses, such as "(OH)", that is in one leaf
+-
+  name: chemical-group-in-one-leaf
+  tag: [mtext, mi]
+  match:
+  - "($InFormula or $Chemistry and ancestor-or-self::*[@data-chem-formula or @data-chem-equation or contains(@intent, ':chemical-')]) and string-length(normalize-space(.)) > 2 and starts-with(normalize-space(.), '(') and substring(normalize-space(.), string-length(normalize-space(.)))=')' and"
+  - "translate(substring(normalize-space(.), 2, 1), 'ABCDEFGHIJKLMNOPQRSTUVWXYZ', '')='' and translate(normalize-space(.), '()ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789', '')=''"
+  replace:
+  - t: "⠣"
+  - x: "BrailleChars(translate(normalize-space(.), 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789()', 'abcdefghijklmnopqrstuvwxyz\ue000\ue001\ue002\ue003\ue004\ue005\ue006\ue007\ue008\ue009'), 'Japanese')"
+  - t: "⠜"
+
 -
   name: chemical-state-or-name
   tag: [mtext, mi]
@@ -507,7 +519,7 @@
       if: "$Count"
       then:
       - test:
-        - if: "$Count[self::m:mn and translate(., '0123456789', '')='']"
+        - if: "$Count[self::m:mn and translate(., '0123456789', '')='' or self::m:mrow[*[1][self::m:mn] and *[last()][self::m:mrow[count(*)=3 and *[1][.='('] and *[3][.=')']]] and count(*[.!='\u2062' and .!='\u2063'])=2]]"
           then:
           - with:
               variables: [NumberForm: "'atoms'"]

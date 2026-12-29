@@ -869,3 +869,31 @@ fn chem_marked_unit() -> Result<()> {
     let expr = r#"<math intent=":chemical-equation"><msub><mi mathvariant="normal">H</mi><mn>2</mn></msub><mo>+</mo><mn>300</mn><mi mathvariant="normal" class="MathML-unit">K</mi></math>"#;
     return test_braille("Japanese", expr, "⠰⠠⠓⠆⠀⠢⠀⠼⠉⠚⠚⠰⠠⠅");
 }
+
+#[test]
+fn chem_group_in_text() -> Result<()> {
+    // overview, as in "Ca(OH)₂"
+    let expr = r#"<math intent=":chemical-formula"><mi mathvariant="normal">Ca</mi><msub><mtext>(OH)</mtext><mn>2</mn></msub></math>"#;
+    return test_braille("Japanese", expr, "⠰⠠⠉⠁⠣⠕⠓⠜⠆");
+}
+
+#[test]
+fn chem_group_in_text_with_count() -> Result<()> {
+    // overview, as in "(NH₄)₂SO₄"
+    let expr = r#"<math intent=":chemical-formula"><msub><mtext>(NH4)</mtext><mn>2</mn></msub><mi mathvariant="normal">S</mi><msub><mi mathvariant="normal">O</mi><mn>4</mn></msub></math>"#;
+    return test_braille("Japanese", expr, "⠰⠣⠝⠓⠲⠜⠆⠎⠕⠲");
+}
+
+#[test]
+fn chem_group_with_text_leaf() -> Result<()> {
+    // overview, as in "Ca(OH)₂"
+    let expr = r#"<math intent=":chemical-formula"><mi mathvariant="normal">Ca</mi><msub><mrow><mo>(</mo><mtext>OH</mtext><mo>)</mo></mrow><mn>2</mn></msub></math>"#;
+    return test_braille("Japanese", expr, "⠰⠠⠉⠁⠣⠕⠓⠜⠆");
+}
+
+#[test]
+fn chem_count_and_state_postscript() -> Result<()> {
+    // course
+    let expr = r#"<math intent=":chemical-formula"><mi mathvariant="normal">Ca</mi><mi mathvariant="normal">C</mi><mmultiscripts><mi mathvariant="normal">O</mi><mrow><mn>3</mn><mrow><mo>(</mo><mi mathvariant="normal">s</mi><mo>)</mo></mrow></mrow><none/></mmultiscripts></math>"#;
+    return test_braille("Japanese", expr, "⠰⠠⠉⠁⠉⠕⠒⠀⠶⠰⠎⠶");
+}
