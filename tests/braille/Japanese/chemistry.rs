@@ -353,6 +353,125 @@ fn chem_k3fecn6() -> Result<()> {
 }
 
 #[test]
+fn chem_rate() -> Result<()> {
+    // course
+    let expr = r#"<math><mi>v</mi><mo>=</mo><mi>k</mi><mo>[</mo><msub><mi mathvariant="normal">H</mi><mn>2</mn></msub><mo>]</mo><mo>[</mo><msub><mi mathvariant="normal">I</mi><mn>2</mn></msub><mo>]</mo></math>"#;
+    return test_braille("Japanese", expr, "⠰⠧⠒⠒⠅⠠⠷⠓⠆⠾⠄⠠⠷⠊⠆⠾⠄");
+}
+
+#[test]
+fn chem_water_constant() -> Result<()> {
+    // course
+    let expr = r#"<math><msub><mi>K</mi><mi>w</mi></msub><mo>=</mo><mo>[</mo><msup><mi mathvariant="normal">H</mi><mo>+</mo></msup><mo>]</mo><mo>[</mo><msup><mi mathvariant="normal">OH</mi><mo>−</mo></msup><mo>]</mo></math>"#;
+    return test_braille("Japanese", expr, "⠰⠠⠅⠰⠺⠒⠒⠠⠷⠓⠄⠢⠾⠄⠠⠷⠕⠓⠄⠔⠾⠄");
+}
+
+#[test]
+fn chem_acid_constant() -> Result<()> {
+    // course
+    let expr = r#"<math><msub><mi>K</mi><mi>a</mi></msub><mo>=</mo><mfrac><mrow><mo>[</mo><msup><mi mathvariant="normal">H</mi><mo>+</mo></msup><mo>]</mo><mo>[</mo><msup><mi mathvariant="normal">A</mi><mo>−</mo></msup><mo>]</mo></mrow><mrow><mo>[</mo><mi mathvariant="normal">HA</mi><mo>]</mo></mrow></mfrac></math>"#;
+    return test_braille("Japanese", expr, "⠰⠠⠅⠰⠁⠒⠒⠷⠠⠷⠓⠄⠢⠾⠄⠠⠷⠁⠄⠔⠾⠄⠌⠠⠷⠓⠁⠾⠄⠾");
+}
+
+#[test]
+fn chem_ph() -> Result<()> {
+    // course
+    let expr = r#"<math><mi>pH</mi><mo>=</mo><mo>−</mo><mi>log</mi><mo>[</mo><msup><mi mathvariant="normal">H</mi><mo>+</mo></msup><mo>]</mo></math>"#;
+    return test_braille("Japanese", expr, "⠰⠏⠠⠓⠒⠒⠔⠇⠕⠛⠠⠷⠓⠄⠢⠾⠄");
+}
+
+#[test]
+fn chem_squared() -> Result<()> {
+    // course
+    let expr = r#"<math><mi>K</mi><mo>=</mo><msup><mrow><mo>[</mo><mi mathvariant="normal">N</mi><msub><mi mathvariant="normal">H</mi><mn>3</mn></msub><mo>]</mo></mrow><mn>2</mn></msup></math>"#;
+    return test_braille("Japanese", expr, "⠰⠠⠅⠒⠒⠠⠷⠝⠓⠒⠾⠄⠣");
+}
+
+#[test]
+fn chem_table() -> Result<()> {
+    // course
+    let expr = r#"<math intent=":chemical-equation"><mtable><mtr><mtd><mi mathvariant="normal">Zn</mi></mtd><mtd><mo>→</mo></mtd><mtd><msup><mi mathvariant="normal">Zn</mi><mrow><mn>2</mn><mo>+</mo></mrow></msup><mo>+</mo><mn>2</mn><msup><mi mathvariant="normal">e</mi><mo>−</mo></msup></mtd></mtr><mtr><mtd><msup><mi mathvariant="normal">Cu</mi><mrow><mn>2</mn><mo>+</mo></mrow></msup><mo>+</mo><mn>2</mn><msup><mi mathvariant="normal">e</mi><mo>−</mo></msup></mtd><mtd><mo>→</mo></mtd><mtd><mi mathvariant="normal">Cu</mi></mtd></mtr></mtable></math>"#;
+    return test_braille("Japanese", expr, "⠰⠠⠵⠝⠀⠒⠕⠀⠵⠝⠄⠢⠢⠀⠢⠀⠼⠃⠰⠑⠄⠔⠀⠀⠰⠠⠉⠥⠄⠢⠢⠀⠢⠀⠼⠃⠰⠑⠄⠔⠀⠒⠕⠀⠉⠥");
+}
+
+#[test]
+fn chem_mhchem() -> Result<()> {
+    // course
+    let expr = r#"<math intent=":chemical-equation"><mi mathvariant="normal">S</mi><mmultiscripts><mi mathvariant="normal">O</mi><mn>4</mn><mrow><mn>2</mn><mo>−</mo></mrow></mmultiscripts></math>"#;
+    return test_braille("Japanese", expr, "⠰⠠⠎⠕⠲⠄⠔⠔");
+}
+
+#[test]
+fn chem_oxidation_number() -> Result<()> {
+    // course
+    let expr = r#"<math intent=":chemical-formula"><mmultiscripts><mi mathvariant="normal">Fe</mi><none/><mi mathvariant="normal">III</mi></mmultiscripts></math>"#;
+    return test_braille("Japanese", expr, "⠰⠠⠋⠑⠄⠰⠠⠠⠊⠊⠊");
+}
+
+#[test]
+fn chem_two_signs() -> Result<()> {
+    // course
+    let expr = r#"<math intent=":chemical-formula"><msup><mi mathvariant="normal">O</mi><mrow><mo>−</mo><mo>−</mo></mrow></msup></math>"#;
+    return test_braille("Japanese", expr, "⠰⠠⠕⠄⠔⠔");
+}
+
+#[test]
+fn chem_state_in_subscript() -> Result<()> {
+    // course
+    let expr = r#"<math intent=":chemical-formula"><mi mathvariant="normal">Ca</mi><mi mathvariant="normal">C</mi><msub><mi mathvariant="normal">O</mi><mrow><mn>3</mn><mrow><mo>(</mo><mi mathvariant="normal">s</mi><mo>)</mo></mrow></mrow></msub></math>"#;
+    return test_braille("Japanese", expr, "⠰⠠⠉⠁⠉⠕⠒⠀⠶⠰⠎⠶");
+}
+
+#[test]
+fn chem_precipitate_first() -> Result<()> {
+    // course
+    let expr = r#"<math intent=":chemical-equation"><mi mathvariant="normal">Ca</mi><mo>+</mo><mi mathvariant="normal">C</mi><mo>→</mo><mn>2</mn><mi mathvariant="normal">Ca</mi><mo>↓</mo><mo>+</mo><mn>2</mn><msub><mi mathvariant="normal">H</mi><mn>2</mn></msub><mi mathvariant="normal">O</mi></math>"#;
+    return test_braille("Japanese", expr, "⠰⠠⠉⠁⠀⠢⠀⠉⠀⠒⠕⠀⠼⠃⠠⠉⠁⠹⠀⠢⠀⠼⠃⠠⠓⠆⠕");
+}
+
+#[test]
+fn chem_elements_in_text() -> Result<()> {
+    // course
+    let expr = r#"<math intent=":chemical-equation"><mn>2</mn><mtext>Na</mtext><mo>+</mo><msub><mi mathvariant="normal">Cl</mi><mn>2</mn></msub><mo>→</mo><mn>2</mn><mtext>Na</mtext><mtext>Cl</mtext></math>"#;
+    return test_braille("Japanese", expr, "⠼⠃⠠⠝⠁⠀⠢⠀⠉⠇⠆⠀⠒⠕⠀⠼⠃⠠⠝⠁⠉⠇");
+}
+
+#[test]
+fn chem_amine() -> Result<()> {
+    // course
+    let expr = r#"<math intent=":chemical-equation"><mi mathvariant="normal">R</mi><mi mathvariant="normal">N</mi><mmultiscripts><mi mathvariant="normal">H</mi><mn>2</mn><none/></mmultiscripts><mo>+</mo><mi mathvariant="normal">R</mi><mi mathvariant="normal">Cl</mi><mo>→</mo><mi mathvariant="normal">Q</mi></math>"#;
+    return test_braille("Japanese", expr, "⠰⠠⠗⠝⠓⠆⠀⠢⠀⠠⠗⠉⠇⠀⠒⠕⠀⠠⠟");
+}
+
+#[test]
+fn chem_math_interval() -> Result<()> {
+    // course
+    let expr = r#"<math><mo>[</mo><msub><mi>A</mi><mn>1</mn></msub><mo>,</mo><msub><mi>A</mi><mn>2</mn></msub><mo>]</mo></math>"#;
+    return test_braille("Japanese", expr, "⠰⠠⠷⠠⠁⠠⠂⠂⠀⠠⠁⠠⠆⠾⠄");
+}
+
+#[test]
+fn chem_math_bracket() -> Result<()> {
+    // course
+    let expr = r#"<math><mo>[</mo><mi>A</mi><mo>+</mo><mi>B</mi><mo>]</mo><mi>C</mi></math>"#;
+    return test_braille("Japanese", expr, "⠰⠠⠷⠠⠁⠢⠠⠃⠾⠄⠠⠉");
+}
+
+#[test]
+fn chem_math_gauss() -> Result<()> {
+    // course
+    let expr = r#"<math><mo>[</mo><msub><mi>A</mi><mn>1</mn></msub><mo>]</mo><mo>=</mo><mn>3</mn></math>"#;
+    return test_braille("Japanese", expr, "⠰⠠⠷⠠⠁⠠⠂⠾⠄⠒⠒⠼⠉");
+}
+
+#[test]
+fn chem_math_reals() -> Result<()> {
+    // course
+    let expr = r#"<math><mi>x</mi><mo>∈</mo><msup><mi>R</mi><mo>+</mo></msup></math>"#;
+    return test_braille("Japanese", expr, "⠰⠭⠖⠠⠗⠘⠢");
+}
+
+#[test]
 fn chem_math_vri() -> Result<()> {
     // Not chemistry
     let expr = r#"<math><mi>V</mi><mo>=</mo><mi>R</mi><mi>I</mi></math>"#;
