@@ -38,6 +38,7 @@ mod braille {
     }
 
     mod Japanese {
+        mod chemistry;
         mod japanese;
     }
 
