@@ -1200,6 +1200,10 @@ fn arrow_over_two_letters_is_a_vector() -> Result<()> {
         test_prefs("ja", style, vec![("Verbosity", "Terse")], &expr, "ベクトル おおもじ エー; オブ おおもじ b")?;
         let expr = format!("<math>{a}<mi>b</mi></math>");
         test_prefs("ja", style, vec![("Verbosity", "Medium"), ("Impairment", "LearningDisability")], &expr, "ベクトル エー; 掛ける b")?;
+        let expr = format!("<math>{a}<mi>d</mi></math>");
+        test_prefs("ja", style, vec![("Verbosity", "Medium"), ("Impairment", "LearningDisability")], &expr, "ベクトル エー; 掛ける d")?;
+        let expr = format!("<math>{}</math>", ab.replace("B", "D"));
+        test_prefs("ja", style, vec![("Verbosity", "Medium"), ("Impairment", "LearningDisability")], &expr, "ベクトル エー d")?;
         let expr = format!("<math><mo>∫</mo>{a}<mi>d</mi><mi>t</mi></math>");
         test_prefs("ja", style, vec![("Verbosity", "Medium"), ("Impairment", "LearningDisability")], &expr, "インテグラル オブ ベクトル エー; d t")?;
     }

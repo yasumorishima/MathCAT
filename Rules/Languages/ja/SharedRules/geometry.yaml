@@ -21,7 +21,7 @@
 # with an arrow as ベクトル). If the author wrote the intent ray, it is still 半直線.
 - name: vector-with-two-letters   # audit-ignore: in Japan, this is how a vector is written
   tag: ray
-  match: "count(*)=2 and @data-from-mathml='mover' and not(*[not(self::m:mi) or @arg or @id=../@id])"
+  match: "count(*)=2 and @data-from-mathml='mover' and not(*[not(self::m:mi) or @arg])"
   replace:
   - T: "ベクトル"
   - x: "*[1]"
@@ -50,9 +50,10 @@
   match:
   - ".='\u2062' and not(ancestor-or-self::*[contains(@data-intent-property, ':literal:')]) and"
   - "(preceding-sibling::*[1]/descendant-or-self::*[not(*)])[last()][self::m:mi and"
-  - "  (contains('ABCDEFGHIJKLMNOPQRSTUVWXYZ', .) or $Impairment='LearningDisability' and contains('abcefghijklmnopqrstuvwxyz', .))]/parent::m:vector[count(*)=1] and"
+  - "  (contains('ABCDEFGHIJKLMNOPQRSTUVWXYZ', .) or $Impairment='LearningDisability' and contains('abcdefghijklmnopqrstuvwxyz', .))]/parent::m:vector[count(*)=1] and"
   - "following-sibling::*[1]/descendant-or-self::*[not(*)][1][self::m:mi and not(parent::m:vector or parent::m:ray) and"
-  - "  (contains('ABCDEFGHIJKLMNOPQRSTUVWXYZ', .) or $Impairment='LearningDisability' and contains('abcefghijklmnopqrstuvwxyz', .))]"   # not d: ∫ F dt
+  - "  (contains('ABCDEFGHIJKLMNOPQRSTUVWXYZ', .) or $Impairment='LearningDisability' and contains('abcdefghijklmnopqrstuvwxyz', .)) and"
+  - "  not(.='d' and preceding::*[not(*) and contains('∫∬∭∮∯∰', .)] and following::*[not(*)][1][.='\u2062'])]"   # ∫ F dt
   replace:
   - T: "掛ける"
 
@@ -61,9 +62,9 @@
   tag: mo
   match:
   - ".='\u2061' and $Verbosity='Terse' and preceding-sibling::*[1][self::m:vector and count(*)=1]/*[1][self::m:mi and"
-  - "  (contains('ABCDEFGHIJKLMNOPQRSTUVWXYZ', .) or $Impairment='LearningDisability' and contains('abcefghijklmnopqrstuvwxyz', .))] and"
+  - "  (contains('ABCDEFGHIJKLMNOPQRSTUVWXYZ', .) or $Impairment='LearningDisability' and contains('abcdefghijklmnopqrstuvwxyz', .))] and"
   - "following-sibling::*[1]/descendant-or-self::*[not(*) and not(contains('([', .))][1][self::m:mi and not(parent::m:vector or parent::m:ray) and"
-  - "  (contains('ABCDEFGHIJKLMNOPQRSTUVWXYZ', .) or $Impairment='LearningDisability' and contains('abcefghijklmnopqrstuvwxyz', .))]"
+  - "  (contains('ABCDEFGHIJKLMNOPQRSTUVWXYZ', .) or $Impairment='LearningDisability' and contains('abcdefghijklmnopqrstuvwxyz', .))]"
   replace:
   - T: "オブ"
 
