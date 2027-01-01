@@ -772,6 +772,14 @@
   - "  preceding-sibling::*[1]["
   - "    IsBracketed(., '(', ')') or IsBracketed(., '[', ']') or IsBracketed(., '|', '|')]" # followed by parens
   - "    and not(BaseNode(following-sibling::*[1])[contains(@data-intent-property, ':unit')])"  # (1.2 ± 0.1) m
+  # f(a)b: f オブ a 掛ける b. The parentheses aren't said, so f オブ a b is f(ab). Also in -f(a)b.
+  # What follows starts with a letter or number, but not with d (∫ sin x dx), and isn't a function (sin a cos b) or a unit
+  - " or "
+  - "  not(ancestor-or-self::*[contains(@data-intent-property, ':literal:')]) and"
+  - "  (preceding-sibling::*[1] | preceding-sibling::*[1][self::m:minus]/*[1])["
+  - "    self::m:apply-function or *[2][.='\u2061'] and *[3][IsBracketed(., '', '') and IsNode(*[2], 'simple')]] and"
+  - "  following-sibling::*[1][not(self::m:apply-function or *[2][.='\u2061'] or BaseNode(.)[contains(@data-intent-property, ':unit')])]"
+  - "    /descendant-or-self::*[not(*)][1][(self::m:mi or self::m:mn) and not(.='d' or .='ⅆ' or .='𝑑')]"
   - " )"
   replace:
   - T: "掛ける"      # phrase(5 'times' 3 equals 15)
