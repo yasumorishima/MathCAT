@@ -357,11 +357,20 @@ fn pair_next_to_equals_is_read_as_written() -> Result<()> {
     let pair = "<mrow><mo>(</mo><mrow><mn>1</mn><mo>,</mo><mn>2</mn></mrow><mo>)</mo></mrow>";
     let with_args = "<mrow intent='open-interval($a,$b)'><mo>(</mo><mn arg='a'>1</mn><mo>,</mo><mn arg='b'>2</mn><mo>)</mo></mrow>";
     let after_equals = format!("<math><mi>x</mi><mo>=</mo>{pair}</math>");
-    let gcd = format!("<math>{}<mo>=</mo><mn>1</mn></math>", pair.replace("<mn>1</mn>", "<mi>x</mi>").replace("<mn>2</mn>", "<mi>y</mi>"));
+    let xy = pair.replace("<mn>1</mn>", "<mi>x</mi>").replace("<mn>2</mn>", "<mi>y</mi>");
+    let gcd = format!("<math>{xy}<mo>=</mo><mn>1</mn></math>");
+    let row = |left: &str, right: &str| format!("<mtr><mtd></mtd><mtd>{left}<mo>=</mo>{right}</mtd></mtr>");
+    let aligned = format!("<math><mtable>{}{}</mtable></math>", row(&xy, pair), row(pair, &xy));
     for style in ["SimpleSpeak", "ClearSpeak"] {
         test_prefs("ja", style, vec![("Verbosity", "Medium")], &after_equals, "x イコール, 丸カッコ, 1 コンマ, 2, 丸カッコ閉じ")?;
         test_prefs("ja", style, vec![("Verbosity", "Terse")], &after_equals, "x イコール, カッコ 1 コンマ, 2, カッコ閉じ")?;
         test_prefs("ja", style, vec![("Verbosity", "Medium")], &gcd, "丸カッコ, x コンマ, y, 丸カッコ閉じ; イコール 1")?;
+        // in an aligned equation that starts with an empty cell, "=" isn't a sibling of (x, y)
+        test_prefs("ja", style, vec![("Verbosity", "Medium")], &aligned, if style == "SimpleSpeak" {
+            "2 式; 式 1; 丸カッコ, x コンマ, y, 丸カッコ閉じ; イコール, 丸カッコ, 1 コンマ, 2, 丸カッコ閉じ; 式 2; 丸カッコ, 1 コンマ, 2, 丸カッコ閉じ; イコール, 丸カッコ, x コンマ, y, 丸カッコ閉じ"
+        } else {
+            "2 ぎょう; ぎょう 1; 丸カッコ, x コンマ, y, 丸カッコ閉じ; イコール, 丸カッコ, 1 コンマ, 2, 丸カッコ閉じ; ぎょう 2; 丸カッコ, 1 コンマ, 2, 丸カッコ閉じ; イコール, 丸カッコ, x コンマ, y, 丸カッコ閉じ"
+        })?;
     }
     for (expr, simple, clear) in [
         (after_equals.replace("=", "∈"), "x 要素オブ, かい区間 1 から 2 まで", "x げんオブ, 区間 1 から 2 まで, 1 を含まず 2 を含まない"),

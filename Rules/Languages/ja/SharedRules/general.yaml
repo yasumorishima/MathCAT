@@ -180,7 +180,7 @@
   tag: open-interval
   match:
   - "count(*)=2 and not(*[@arg] or */@id=@id or $ClearSpeak_Paren='Interval' or contains(., '∞') or"
-  - "  not((preceding-sibling::*[1] | following-sibling::*[1])[.='=' or IsInDefinition(., 'SubsetOperators')]) or"
+  - "  not((preceding::*[not(*)][1] | following::*[not(*)][1])[.='=' or IsInDefinition(., 'SubsetOperators')]) or"
   - "  preceding::*[not(*)][1][IsInDefinition(., 'SubsetOperators') and not(contains('∋∍⋺⋻⋼⋽⋾', .))] or"
   - "  following::*[not(*)][1][IsInDefinition(., 'SubsetOperators') and not(contains('∈∊⋲⋳⋴⋵⋶⋷⋸⋹⋿', .))])"
   replace:
