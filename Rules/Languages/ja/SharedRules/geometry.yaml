@@ -53,7 +53,8 @@
   - "  (contains('ABCDEFGHIJKLMNOPQRSTUVWXYZ', .) or $Impairment='LearningDisability' and contains('abcdefghijklmnopqrstuvwxyz', .))]/parent::m:vector[count(*)=1] and"
   - "following-sibling::*[1]/descendant-or-self::*[not(*)][1][self::m:mi and not(parent::m:vector or parent::m:ray) and"
   - "  (contains('ABCDEFGHIJKLMNOPQRSTUVWXYZ', .) or $Impairment='LearningDisability' and contains('abcdefghijklmnopqrstuvwxyz', .)) and"
-  - "  not(.='d' and preceding::*[self::m:definite-integral or self::m:mo and contains('∫∬∭∮∯∰∱∲∳⨋⨌⨍⨎⨏⨐⨑⨒⨓⨔⨕⨖⨗⨘⨙⨚⨛⨜', .)] and following::*[not(*)][1][.='\u2062'])]"   # ∫ F dt
+  - "  not(.='d' and following::*[not(*)][1][.='\u2062'] and"   # the d of ∫ F dt
+  - "    ancestor-or-self::*/preceding-sibling::*[self::m:definite-integral or not(self::m:mrow) and (self::m:mo | *[1][self::m:mo])[contains('∫∬∭∮∯∰∱∲∳⨋⨌⨍⨎⨏⨐⨑⨒⨓⨔⨕⨖⨗⨘⨙⨚⨛⨜', .)]])]"
   replace:
   - T: "掛ける"
 

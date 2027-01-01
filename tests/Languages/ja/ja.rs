@@ -1207,6 +1207,11 @@ fn arrow_over_two_letters_is_a_vector() -> Result<()> {
         let expr = format!("<math><mo>∫</mo>{a}<mi>d</mi><mi>t</mi></math>");
         test_prefs("ja", style, vec![("Verbosity", "Medium"), ("Impairment", "LearningDisability")], &expr, "インテグラル オブ ベクトル エー; d t")?;
         test_prefs("ja", style, vec![("Verbosity", "Medium"), ("Impairment", "LearningDisability")], &expr.replace("∫", "∲"), "時計回り周回インテグラル オブ ベクトル エー; d t")?;
+        // after the integral, A times d times t doesn't have the same words as the vector AD times t
+        let after_integral = expr.replace("</math>", &format!("<mo>=</mo>{a}<mi>d</mi><mi>t</mi></math>"));
+        test_prefs("ja", style, vec![("Verbosity", "Medium"), ("Impairment", "LearningDisability")], &after_integral, "インテグラル オブ ベクトル エー; d t; イコール, ベクトル エー; 掛ける d t")?;
+        let dv_dt = "<mo>∫</mo><mfrac><mrow><mi>d</mi><mi>v</mi></mrow><mrow><mi>d</mi><mi>t</mi></mrow></mfrac>";
+        test_prefs("ja", style, vec![("Verbosity", "Medium"), ("Impairment", "LearningDisability")], &expr.replace("<mo>∫</mo>", dv_dt), "インテグラル オブ ディー v バイ ディー t, ベクトル エー; d t")?;
         let integral = "<mrow intent='definite-integral($a,$b)'><msubsup><mo>∫</mo><mi arg='a'>p</mi><mi arg='b'>q</mi></msubsup></mrow>";
         test_prefs("ja", style, vec![("Verbosity", "Medium"), ("Impairment", "LearningDisability")], &expr.replace("<mo>∫</mo>", integral), "インテグラル p から q まで, ベクトル エー; d t")?;
     }
