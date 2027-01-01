@@ -580,7 +580,7 @@ fn pause_before_a_longer_argument_of_an_intent() -> Result<()> {
 
 /// ClearSpeak says 分数 and 分数終了 around a fraction that is the argument of a function (Yamaguchi et al. 1996), also when
 /// the function is written with an intent. Two numbers are still read as 2 分の 1, a fraction after a limit isn't an argument,
-/// and a preference for how to read fractions is kept.
+/// and the preference Over is kept.
 #[test]
 fn clearspeak_fraction_as_an_argument() -> Result<()> {
     let fraction = "<mfrac><mrow><mn>2</mn><mi>x</mi></mrow><mi>y</mi></mfrac>";
@@ -592,7 +592,10 @@ fn clearspeak_fraction_as_an_argument() -> Result<()> {
     test("ja", "ClearSpeak", expr, "サイン 2 分の 1")?;
     let expr = "<math><munder><mi>lim</mi><mrow><mi>x</mi><mo>→</mo><mn>0</mn></mrow></munder><mfrac><mrow><mi>sin</mi><mi>x</mi></mrow><mi>x</mi></mfrac></math>";
     test("ja", "ClearSpeak", expr, "極限 x 近づく 0; サイン x オーバー x")?;
+    let expr = "<math><munder><mi>inj lim</mi><mi>i</mi></munder><mfrac><mi>x</mi><mi>i</mi></mfrac></math>";
+    test("ja", "ClearSpeak", expr, "帰納極限 i; x オーバー i")?;
     let expr = format!("<math><mi>sin</mi><mo>&#x2061;</mo>{fraction}</math>");
+    test_prefs("ja", "ClearSpeak", vec![("Verbosity", "Verbose")], &expr, "サイン オブ; 分数 2 x オーバー y, 分数終了")?;
     test_prefs("ja", "ClearSpeak", vec![("ClearSpeak_Fractions", "Over")], &expr, "サイン オブ; 2 x オーバー y")?;
     return Ok(());
 }
