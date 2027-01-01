@@ -579,7 +579,7 @@ fn pause_before_a_longer_argument_of_an_intent() -> Result<()> {
 }
 
 /// ClearSpeak says 分数 and 分数終了 around a fraction that is the argument of a function (Yamaguchi et al. 1996), also when
-/// the function is written with an intent. Two numbers are still read as 2 分の 1, a fraction after a limit isn't an argument,
+/// the function is written with an intent. Two numbers are still read as 2 分の 1, a fraction after a limit that is read without オブ isn't marked,
 /// and the preference Over is kept.
 #[test]
 fn clearspeak_fraction_as_an_argument() -> Result<()> {
@@ -594,6 +594,8 @@ fn clearspeak_fraction_as_an_argument() -> Result<()> {
     test("ja", "ClearSpeak", expr, "極限 x 近づく 0; サイン x オーバー x")?;
     let expr = "<math><munder><mi>inj lim</mi><mi>i</mi></munder><mfrac><mi>x</mi><mi>i</mi></mfrac></math>";
     test("ja", "ClearSpeak", expr, "帰納極限 i; x オーバー i")?;
+    let expr = "<math><mrow intent='apply-function($f,$a)'><mi arg='f'>inj lim</mi><mfrac arg='a'><mi>x</mi><mi>y</mi></mfrac></mrow></math>";
+    test("ja", "ClearSpeak", expr, "帰納極限 オブ, 分数 x オーバー y, 分数終了")?;
     let expr = "<math><msub><mi>f</mi><mi>lim</mi></msub><mo>&#x2061;</mo><mfrac><mi>x</mi><mi>y</mi></mfrac></math>";
     test("ja", "ClearSpeak", expr, "f 下付き lim 下付き終了; オブ; 分数 x オーバー y, 分数終了")?;
     let expr = format!("<math><mi>sin</mi><mo>&#x2061;</mo>{fraction}</math>");
