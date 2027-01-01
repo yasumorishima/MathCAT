@@ -1171,6 +1171,41 @@ fn double_arrow_reads_naraba() -> Result<()> {
     return Ok(());
 }
 
+/// An arrow over two capital letters is the vector AB in Japan. It is 半直線 (ray) only when the author wrote that intent.
+/// The vector A times B, and the vector A before (B), don't have the same words as the vector AB.
+#[test]
+fn arrow_over_two_letters_is_a_vector() -> Result<()> {
+    let ab = "<mover><mrow><mi>A</mi><mi>B</mi></mrow><mo>→</mo></mover>";
+    let a = "<mover><mi>A</mi><mo>→</mo></mover>";
+    let args = "<mrow><mi arg='x'>A</mi><mi arg='y'>B</mi></mrow><mo>→</mo>";
+    for style in ["SimpleSpeak", "ClearSpeak"] {
+        for (expr, spoken) in [
+            (ab.to_string(), "ベクトル おおもじ エー おおもじ b"),
+            (format!("<mover intent='ray($x,$y)'>{args}</mover>"), "半直線 おおもじ エー おおもじ b"),
+            (format!("<mrow intent='ray($x,$y)'><mover>{args}</mover></mrow>"), "半直線 おおもじ エー おおもじ b"),
+            (ab.replace("<mover>", "<mover intent='ray(A,B)'>"), "半直線 おおもじ エー おおもじ b"),
+            (ab.replace("<mover>", "<mover intent='ray($x,$y)'>").replace("<mi>A", "<mi arg='x' intent='point(A)'>A").replace("<mi>B", "<mi arg='y' intent='point(B)'>B"), "半直線 点 おおもじ エー 点 おおもじ b"),
+            (format!("{a}<mi>B</mi>"), "ベクトル おおもじ エー; 掛ける おおもじ b"),
+            (format!("<mo>-</mo>{a}<mi>B</mi>"), "マイナス ベクトル おおもじ エー; 掛ける おおもじ b"),
+            (format!("<mo>+</mo>{a}<mi>B</mi>"), "プラス ベクトル おおもじ エー; 掛ける おおもじ b"),
+            (format!("{a}<mi>b</mi>"), "ベクトル おおもじ エー; b"),
+            (format!("{a}<mover><mi>B</mi><mo>→</mo></mover>"), "ベクトル おおもじ エー; ベクトル おおもじ b"),
+            (format!("{a}<msup><mover><mi>B</mi><mo>→</mo></mover><mn>2</mn></msup>"), "ベクトル おおもじ エー; ベクトル おおもじ b, の 2 乗"),
+        ] {
+            test("ja", style, &format!("<math>{expr}</math>"), spoken)?;
+        }
+        let expr = format!("<math>{ab}</math>");
+        test_prefs("ja", style, vec![("Verbosity", "Verbose")], &expr, "ベクトル おおもじ エー おおもじ b")?;
+        let expr = format!("<math>{a}<mo>(</mo><mi>B</mi><mo>)</mo></math>");
+        test_prefs("ja", style, vec![("Verbosity", "Terse")], &expr, "ベクトル おおもじ エー; オブ おおもじ b")?;
+        let expr = format!("<math>{a}<mi>b</mi></math>");
+        test_prefs("ja", style, vec![("Verbosity", "Medium"), ("Impairment", "LearningDisability")], &expr, "ベクトル エー; 掛ける b")?;
+        let expr = format!("<math><mo>∫</mo>{a}<mi>d</mi><mi>t</mi></math>");
+        test_prefs("ja", style, vec![("Verbosity", "Medium"), ("Impairment", "LearningDisability")], &expr, "インテグラル オブ ベクトル エー; d t")?;
+    }
+    return Ok(());
+}
+
 /// Geometry has settled Japanese terms: 線分, 半直線, 弧, 点. The katakana
 /// transliterations of the English words are not used for these.
 #[test]
