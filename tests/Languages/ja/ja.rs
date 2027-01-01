@@ -594,6 +594,8 @@ fn clearspeak_fraction_as_an_argument() -> Result<()> {
     test("ja", "ClearSpeak", expr, "極限 x 近づく 0; サイン x オーバー x")?;
     let expr = "<math><munder><mi>inj lim</mi><mi>i</mi></munder><mfrac><mi>x</mi><mi>i</mi></mfrac></math>";
     test("ja", "ClearSpeak", expr, "帰納極限 i; x オーバー i")?;
+    let expr = "<math><msub><mi>f</mi><mi>lim</mi></msub><mo>&#x2061;</mo><mfrac><mi>x</mi><mi>y</mi></mfrac></math>";
+    test("ja", "ClearSpeak", expr, "f 下付き lim 下付き終了; オブ; 分数 x オーバー y, 分数終了")?;
     let expr = format!("<math><mi>sin</mi><mo>&#x2061;</mo>{fraction}</math>");
     test_prefs("ja", "ClearSpeak", vec![("Verbosity", "Verbose")], &expr, "サイン オブ; 分数 2 x オーバー y, 分数終了")?;
     test_prefs("ja", "ClearSpeak", vec![("ClearSpeak_Fractions", "Over")], &expr, "サイン オブ; 2 x オーバー y")?;

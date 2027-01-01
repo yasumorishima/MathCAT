@@ -167,7 +167,8 @@
   match:
   - "($ClearSpeak_Fractions='Auto' or $ClearSpeak_Fractions='EndFrac') and"
   - "(parent::m:apply-function or preceding-sibling::*[1][.='\u2061']) and"
-  - "preceding-sibling::*[.!='\u2061'][1][not(starts-with(name(.), 'limit') or contains(., 'lim'))]"
+  - "preceding-sibling::*[.!='\u2061'][1][not(self::m:limit or self::m:limit-sup or self::m:limit-inf or"
+  - "  contains('|injlim|projlim|', concat('|', translate(BaseNode(.), ' \u00A0\u2004\u2005\u2006\u2007\u2008\u2009\u200A', ''), '|')))]"
   replace:
   - T: "分数"      # phrase(the 'fraction' with 3 over 4)
   - x: "*[1]"
