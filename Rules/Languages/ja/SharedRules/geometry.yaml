@@ -95,3 +95,19 @@
   - test:
       if: "($SpeechStyle='ClearSpeak' and $Verbosity='Verbose') or not(IsNode(*[last()],'leaf'))"
       then: [T: "点終了"]      # phrase(start point, 'end point')
+
+# The boundary ∂D isn't a derivative. Only where the notation shows that it is a set: under an integral sign, or next to a set symbol.
+- name: boundary   # audit-ignore: 偏微分 would be wrong for the boundary of a set
+  tag: mo
+  match:
+  - "(.='∂' or .='𝜕') and not(ancestor-or-self::*[contains(@data-intent-property, ':literal:')]) and"
+  - "parent::m:mrow[count(*)=2] and following-sibling::*[1]/descendant-or-self::*[not(*)][1][self::m:mi and"
+  - "  contains('ABCDEFGHIJKLMNOPQRSTUVWXYZΓΔΘΛΞΠΣΦΨΩ', .)] and"
+  - "(ancestor::*[parent::*[count(*) > 1]/*[1][.!='' and contains('∫∬∭∮∯∰∱∲∳', .)] and preceding-sibling::*][1][not(parent::m:mrow)] or"
+  - " not(ancestor::m:fraction or ancestor::m:mfrac) and"
+    # not a subdifferential, 0 ∈ ∂F(x)
+  - "  not(following-sibling::*[1][self::m:mrow] or following-sibling::*[1]/following::*[not(*)][1][.='\u2062' or .='(']) and"
+  - "  (preceding::*[not(*)][1][.!='' and contains('∈∉∋∌⊂⊃⊄⊅⊆⊇⊈⊉⊊⊋∪∩∖∅', .)] or"
+  - "   following-sibling::*[1]/following::*[not(*)][1][.!='' and contains('∋∌⊂⊃⊄⊅⊆⊇⊈⊉⊊⊋∪∩∖∅', .) or .='=' and following::*[not(*)][1][.='∅']]))"
+  replace:
+  - T: "境界"      # phrase(the 'boundary' of D)
