@@ -38,6 +38,81 @@
       then: [x: "*[3]", T: "階"]      # phrase(the second 'order' derivative)
   - T: "どう関数"      # phrase(the 'derivative')
 
+# Mixed partial derivatives ∂²f/∂x∂y and ∂²/∂x∂y f, which Languages/calculus.yaml doesn't do. They have the same words
+# as the intent "partial-derivative" below. If the orders don't add up, the fraction is read as a fraction.
+- name: mixed-partial-derivative-fraction   # audit-ignore: Languages/calculus.yaml has no rule for mixed partial derivatives
+  tag: fraction
+  match:
+  - "count(*)=2 and *[1][self::m:mrow and (count(*)=2 or count(*)=3 and *[2]='\u2062')] and"
+  - "*[1]/*[1][(self::m:msup or self::m:power) and *[1][.='∂' or .='𝜕'] and *[2][self::m:mn and number(.) = number(.)]] and"
+    # denominator: "∂x ∂y" or "∂x² ∂y", any number of variables
+  - "*[2][self::m:mrow and count(*) >= 3 and count(*) mod 2 = 1 and not(*[position() mod 2 = 0][not(.='\u2062')]) and"
+  - "    not(*[position() mod 2 = 1][not(self::m:mrow and count(*)=2 and *[1][.='∂' or .='𝜕'] and"
+  - "        *[2][self::m:mi or self::m:msub or self::m:indexed-by or (self::m:msup or self::m:power) and *[1][self::m:mi or self::m:msub or self::m:indexed-by] and *[2][self::m:mn and number(.) = number(.)]])])] and"
+    # the order of the numerator is the total of the orders of the denominator
+  - "number(*[1]/*[1]/*[2]) = count(*[2]/*[position() mod 2 = 1]/*[2][not(self::m:msup or self::m:power)]) + sum(*[2]/*[position() mod 2 = 1]/*[2][self::m:msup or self::m:power]/*[2]) and"
+  - "not((* | */*[1] | *[2]//*)[contains(@data-intent-property, ':literal:')]) and"
+  - "not(ancestor-or-self::*[contains(@data-intent-property, ':literal:')]) and not(contains(@data-intent-property, ':silent:'))"
+  variables:
+  - Function: "*[1]/*[last()]"
+  - Total: "*[1]/*[1]/*[2]"
+  - Parts: "*[2]/*[position() mod 2 = 1]"
+  replace: &SayMixedPartial
+  - bookmark: "@id"
+  - test:
+      if: "$Verbosity != 'Verbose'"
+      then:
+      - T: "偏微分 の"      # phrase('partial to the' third)
+      - x: "$Total"
+      - T: "乗"      # phrase(partial to the 'third')
+      - x: "$Function"
+      - T: "バイ 偏微分"      # phrase(partial f 'by partial' x)
+      - insert:
+          nodes: "($Parts/*[2])"
+          replace: [T: "偏微分"]      # phrase(partial x 'partial' y)
+      else:
+      - x: "$Function"
+      - test:
+          if: "not(IsNode($Function, 'leaf'))"
+          then: [pause: short]
+      - T: "の"      # phrase(partial derivative 'of' f)
+      - insert:
+          nodes: "($Parts/*[2][not(self::m:msup or self::m:power)] | $Parts/*[2][self::m:msup or self::m:power]/*[1])"
+          replace:
+          - T: "について"      # phrase(with respect to x)
+          - test:
+              if: "$Parts[$InsertIndex - 1]/*[2][self::m:msup or self::m:power]"
+              then: [x: "$Parts[$InsertIndex - 1]/*[2]/*[2]"]
+              else: [T: "1"]
+          - T: "回"      # phrase(x three 'times')
+      - T: "について"      # phrase(with respect to y)
+      - test:
+          if: "$Parts[last()]/*[2][self::m:msup or self::m:power]"
+          then: [x: "$Parts[last()]/*[2]/*[2]"]
+          else: [T: "1"]
+      - T: "回 の"      # phrase(y once, 'the' fourth partial derivative)
+      - x: "$Total"
+      - T: "階 偏導関数"      # phrase(the fourth 'partial derivative')
+
+- name: mixed-partial-derivative-operator   # audit-ignore: Languages/calculus.yaml has no rule for mixed partial derivatives
+  tag: mrow
+  match:
+  - "count(*)=3 and *[2][self::m:mo and (.='\u2062' or .='\u2061')] and *[1][(self::m:mfrac or self::m:fraction) and count(*)=2] and"
+  - "*[1]/*[1][(self::m:msup or self::m:power) and *[1][.='∂' or .='𝜕'] and *[2][self::m:mn and number(.) = number(.)]] and"
+    # denominator: "∂x ∂y" or "∂x² ∂y", any number of variables
+  - "*[1]/*[2][self::m:mrow and count(*) >= 3 and count(*) mod 2 = 1 and not(*[position() mod 2 = 0][not(.='\u2062')]) and"
+  - "    not(*[position() mod 2 = 1][not(self::m:mrow and count(*)=2 and *[1][.='∂' or .='𝜕'] and"
+  - "        *[2][self::m:mi or self::m:msub or self::m:indexed-by or (self::m:msup or self::m:power) and *[1][self::m:mi or self::m:msub or self::m:indexed-by] and *[2][self::m:mn and number(.) = number(.)]])])] and"
+    # the order of the numerator is the total of the orders of the denominator
+  - "number(*[1]/*[1]/*[2]) = count(*[1]/*[2]/*[position() mod 2 = 1]/*[2][not(self::m:msup or self::m:power)]) + sum(*[1]/*[2]/*[position() mod 2 = 1]/*[2][self::m:msup or self::m:power]/*[2]) and"
+  - "not((*[1] | *[1]//*)[contains(@data-intent-property, ':literal:')]) and"
+  - "not(ancestor-or-self::*[contains(@data-intent-property, ':literal:')]) and not(contains(@data-intent-property, ':silent:'))"
+  variables:
+  - Function: "*[3]"
+  - Total: "*[1]/*[1]/*[2]"
+  - Parts: "*[1]/*[2]/*[position() mod 2 = 1]"
+  replace: *SayMixedPartial
+
 # Leibniz notation: dy/dx, d/dx y, ∂y/∂x, ∂/∂x y (and higher orders). The words are in "Phrases" in definitions.yaml.
 - include: "../../calculus.yaml"
 
