@@ -1206,6 +1206,9 @@ fn arrow_over_two_letters_is_a_vector() -> Result<()> {
         test_prefs("ja", style, vec![("Verbosity", "Medium"), ("Impairment", "LearningDisability")], &expr, "ベクトル エー d")?;
         let expr = format!("<math><mo>∫</mo>{a}<mi>d</mi><mi>t</mi></math>");
         test_prefs("ja", style, vec![("Verbosity", "Medium"), ("Impairment", "LearningDisability")], &expr, "インテグラル オブ ベクトル エー; d t")?;
+        test_prefs("ja", style, vec![("Verbosity", "Medium"), ("Impairment", "LearningDisability")], &expr.replace("∫", "∲"), "時計回り周回インテグラル オブ ベクトル エー; d t")?;
+        let integral = "<mrow intent='definite-integral($a,$b)'><msubsup><mo>∫</mo><mi arg='a'>p</mi><mi arg='b'>q</mi></msubsup></mrow>";
+        test_prefs("ja", style, vec![("Verbosity", "Medium"), ("Impairment", "LearningDisability")], &expr.replace("<mo>∫</mo>", integral), "インテグラル p から q まで, ベクトル エー; d t")?;
     }
     return Ok(());
 }
