@@ -350,6 +350,46 @@ fn interval_open_closed() -> Result<()> {
     return Ok(());
 }
 
+/// Next to "=", (a, b) can be a point, the components of a vector or a gcd, so it is read as it is written.
+/// It is still an interval after ∈, with ∞, with a square bracket, with the Interval preference, or if the author wrote the intent.
+#[test]
+fn pair_next_to_equals_is_read_as_written() -> Result<()> {
+    let pair = "<mrow><mo>(</mo><mrow><mn>1</mn><mo>,</mo><mn>2</mn></mrow><mo>)</mo></mrow>";
+    let with_args = "<mrow intent='open-interval($a,$b)'><mo>(</mo><mn arg='a'>1</mn><mo>,</mo><mn arg='b'>2</mn><mo>)</mo></mrow>";
+    let after_equals = format!("<math><mi>x</mi><mo>=</mo>{pair}</math>");
+    let xy = pair.replace("<mn>1</mn>", "<mi>x</mi>").replace("<mn>2</mn>", "<mi>y</mi>");
+    let gcd = format!("<math>{xy}<mo>=</mo><mn>1</mn></math>");
+    let row = |left: &str, right: &str| format!("<mtr><mtd></mtd><mtd>{left}<mo>=</mo>{right}</mtd></mtr>");
+    let aligned = format!("<math><mtable>{}{}</mtable></math>", row(&xy, pair), row(pair, &xy));
+    for style in ["SimpleSpeak", "ClearSpeak"] {
+        test_prefs("ja", style, vec![("Verbosity", "Medium")], &after_equals, "x イコール, 丸カッコ, 1 コンマ, 2, 丸カッコ閉じ")?;
+        test_prefs("ja", style, vec![("Verbosity", "Terse")], &after_equals, "x イコール, カッコ 1 コンマ, 2, カッコ閉じ")?;
+        test_prefs("ja", style, vec![("Verbosity", "Medium")], &gcd, "丸カッコ, x コンマ, y, 丸カッコ閉じ; イコール 1")?;
+        // in an aligned equation that starts with an empty cell, "=" isn't a sibling of (x, y)
+        test_prefs("ja", style, vec![("Verbosity", "Medium")], &aligned, if style == "SimpleSpeak" {
+            "2 式; 式 1; 丸カッコ, x コンマ, y, 丸カッコ閉じ; イコール, 丸カッコ, 1 コンマ, 2, 丸カッコ閉じ; 式 2; 丸カッコ, 1 コンマ, 2, 丸カッコ閉じ; イコール, 丸カッコ, x コンマ, y, 丸カッコ閉じ"
+        } else {
+            "2 ぎょう; ぎょう 1; 丸カッコ, x コンマ, y, 丸カッコ閉じ; イコール, 丸カッコ, 1 コンマ, 2, 丸カッコ閉じ; ぎょう 2; 丸カッコ, 1 コンマ, 2, 丸カッコ閉じ; イコール, 丸カッコ, x コンマ, y, 丸カッコ閉じ"
+        })?;
+    }
+    for (expr, simple, clear) in [
+        (after_equals.replace("=", "∈"), "x 要素オブ, かい区間 1 から 2 まで", "x げんオブ, 区間 1 から 2 まで, 1 を含まず 2 を含まない"),
+        (after_equals.replace("=", "∋"), "x 要素として含む; 丸カッコ, 1 コンマ, 2, 丸カッコ閉じ", "x 要素として含む; 丸カッコ, 1 コンマ, 2, 丸カッコ閉じ"),
+        (gcd.replace("=", "∈"), "丸カッコ, x コンマ, y, 丸カッコ閉じ; 要素オブ 1", "丸カッコ, x コンマ, y, 丸カッコ閉じ; げんオブ 1"),
+        (gcd.replace("=", "⊂"), "かい区間 x から y まで, 部分集合オブ 1", "区間 x から y まで, x を含まず y を含まない; 部分集合オブ 1"),
+        (after_equals.replace("</math>", "<mo>⊂</mo><mi>ℝ</mi></math>"), "x イコール, かい区間 1 から 2 まで; 部分集合オブ 実数", "x イコール, 区間 1 から 2 まで, 1 を含まず 2 を含まない; 部分集合オブ 実数"),
+        (after_equals.replace("<mn>2</mn>", "<mi>∞</mi>"), "x イコール, かい区間 1 から 無限大 まで", "x イコール, 区間 1 から 無限大 まで, 1 を含まない"),
+        (after_equals.replace(")", "]"), "x イコール, 左かい右閉区間 1 から 2 まで", "x イコール, 区間 1 から 2 まで, 1 を含まず 2 を含む"),
+        (after_equals.replace(pair, with_args), "x イコール, かい区間 1 から 2 まで", "x イコール, 区間 1 から 2 まで, 1 を含まず 2 を含まない"),
+        (after_equals.replace(pair, &pair.replacen("<mrow>", "<mrow intent='open-interval(1,2)'>", 1)), "x イコール, かい区間 1 から 2 まで", "x イコール, 区間 1 から 2 まで, 1 を含まず 2 を含まない"),
+    ] {
+        test_prefs("ja", "SimpleSpeak", vec![("Verbosity", "Medium")], &expr, simple)?;
+        test_prefs("ja", "ClearSpeak", vec![("Verbosity", "Medium")], &expr, clear)?;
+    }
+    test_prefs("ja", "ClearSpeak", vec![("Verbosity", "Medium"), ("ClearSpeak_Paren", "Interval")], &after_equals, "x イコール, 区間 1 から 2 まで, 1 を含まず 2 を含まない")?;
+    return Ok(());
+}
+
 /// SimpleSpeak names the kind of interval. The name was read in English
 /// ("open interval から c に d"), and から and まで now follow the endpoints.
 /// (a, b] is 左開右閉区間 and [a, b) is 左閉右開区間; 左半開区間 is avoided because

@@ -574,7 +574,11 @@
   - is_start_closed: "name(.)='closed-interval' or name(.)='closed-open-interval'"
   - is_end_closed: "name(.)='closed-interval' or name(.)='open-closed-interval'"
   tag: [open-interval, open-closed-interval, closed-interval, closed-open-interval]
-  match: "."
+  match:   # see "pair-in-parentheses" in SharedRules/general.yaml
+  - "not(self::m:open-interval) or *[@arg] or */@id=@id or $ClearSpeak_Paren='Interval' or contains(., '∞') or"
+  - "not((preceding::*[not(*)][1] | following::*[not(*)][1])[.='=' or IsInDefinition(., 'SubsetOperators')]) or"
+  - "preceding::*[not(*)][1][IsInDefinition(., 'SubsetOperators') and not(contains('∋∍⋺⋻⋼⋽⋾', .))] or"
+  - "following::*[not(*)][1][IsInDefinition(., 'SubsetOperators') and not(contains('∈∊⋲⋳⋴⋵⋶⋷⋸⋹⋿', .))]"
   replace:
   - T: "区間"      # phrase('the interval from' a to b)
   - x: "*[1]"
