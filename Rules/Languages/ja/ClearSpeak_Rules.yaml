@@ -795,6 +795,27 @@
       replace: [pause: auto]
   - T: "まで"      # phrase(1, 2, 3, and so on 'up to' 20)
 
+# f{a+b} written without parentheses: f オブ, アイテム a プラス b, アイテム終了. Without アイテム, it would have the same words
+# as f(a)+b. Yamaguchi et al. (1996) use アイテム for a group that isn't written. Not after a limit that is read without オブ.
+# Not for a group that MathCAT added itself: in f(x)∘g(y), that would be x∘g.
+- name: unwritten-group-of-argument   # audit-ignore: says where the argument of a function ends
+  tag: mrow
+  match:
+  - "not(IsBracketed(., '', '')) and not(@data-changed='added') and"
+  - "not(ancestor-or-self::*[contains(@data-intent-property, ':literal:') or contains(@data-intent-property, ':silent:')]) and"
+  - "*[self::m:mo and preceding-sibling::* and following-sibling::* and not(contains('\u2061\u2062\u2063\u2064,;%‰', .))] and"
+  - "(parent::m:apply-function and preceding-sibling::* or"
+  - " preceding-sibling::*[1][.='\u2061' and not(preceding-sibling::*[1][self::m:limit or self::m:limit-sup or self::m:limit-inf or"
+  - "   (self::m:munder or self::m:indexed-by) and"
+  - "   contains('|injlim|projlim|', concat('|', translate(*[1], ' \u00A0\u2004\u2005\u2006\u2007\u2008\u2009\u200A', ''), '|'))])])"
+  replace:
+  - T: "アイテム"
+  - insert:
+      nodes: "*"
+      replace: [pause: auto]
+  - pause: short
+  - T: "アイテム終了"
+
 - name: no-say-parens
   tag: mrow
   match:
