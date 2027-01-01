@@ -556,7 +556,7 @@ fn pause_before_a_longer_argument() -> Result<()> {
     test("ja", "ClearSpeak", expr, "サイン オブ 2 x オーバー y")?;
     let prefs = vec![("Verbosity", "Terse")];
     let expr = "<math><mi>f</mi><mo>&#x2061;</mo><mrow><mi>x</mi><mo>+</mo><mn>1</mn></mrow></math>";
-    test_prefs("ja", "SimpleSpeak", prefs.clone(), expr, "f, x プラス 1")?;
+    test_prefs("ja", "SimpleSpeak", prefs.clone(), expr, "f; アイテム x プラス 1, アイテム終了")?;
     let expr = "<math><mi>f</mi><mo>(</mo><mi>x</mi><mo>)</mo><mo>+</mo><mn>1</mn></math>";
     test_prefs("ja", "SimpleSpeak", prefs, expr, "f x プラス 1")?;
     return Ok(());
@@ -599,6 +599,35 @@ fn pause_before_a_fraction_or_several_arguments() -> Result<()> {
     test("ja", "SimpleSpeak", &expr, "最大値 オブ, y コンマ; 丸カッコ, x プラス z, 丸カッコ閉じ; プラス 1")?;
     let expr = format!("<math><mrow><mrow intent='max($a,$b)'><mi>Q</mi><mi arg='a'>y</mi><mrow arg='b'>{sum}</mrow></mrow><mo>+</mo><mn>1</mn></mrow></math>");
     test("ja", "SimpleSpeak", &expr, "最大値 オブ y コンマ; 丸カッコ, x プラス z, 丸カッコ閉じ; プラス 1")?;
+    return Ok(());
+}
+
+/// A group that isn't written is said as アイテム … アイテム終了 when it is the argument of a function, so that f{a+b}
+/// without parentheses doesn't have the same words as f(a)+b.
+#[test]
+fn unwritten_group_as_an_argument() -> Result<()> {
+    let sum = "<mi>a</mi><mo>+</mo><mi>b</mi>";
+    for style in ["SimpleSpeak", "ClearSpeak"] {
+        for (arg, spoken) in [
+            (format!("<mrow>{sum}</mrow>"), "f オブ, アイテム エー プラス b, アイテム終了"),
+            ("<mrow><mi>a</mi><mo>=</mo><mi>b</mi></mrow>".to_string(), "f オブ, アイテム エー イコール b, アイテム終了"),
+            (format!("<mrow><mo>(</mo><mi>a</mi><mo>)</mo></mrow><mo>+</mo><mi>b</mi>"), "f オブ エー, プラス b"),
+            (format!("<mrow><mo>(</mo>{sum}<mo>)</mo></mrow>"), "f オブ, 丸カッコ, エー プラス b, 丸カッコ閉じ"),
+            ("<mrow><mn>2</mn><mi>x</mi></mrow>".to_string(), "f オブ 2 x"),
+            ("<mrow><mo>-</mo><mi>x</mi></mrow>".to_string(), "f オブ マイナス x"),
+            (format!("<mrow intent=':literal'>{sum}</mrow>"), "f オブ エー プラス b"),
+        ] {
+            test("ja", style, &format!("<math><mi>f</mi><mo>&#x2061;</mo>{arg}</math>"), spoken)?;
+        }
+        let expr = format!("<math><mrow intent='apply-function($f,$a)'><mi arg='f'>f</mi><mrow arg='a'>{sum}</mrow></mrow></math>");
+        test("ja", style, &expr, "f オブ, アイテム エー プラス b, アイテム終了")?;
+        // ∘ binds more tightly than the function, so MathCAT makes a group x∘g here
+        let expr = "<math><mi>f</mi><mo>(</mo><mi>x</mi><mo>)</mo><mo>∘</mo><mi>g</mi><mo>(</mo><mi>y</mi><mo>)</mo></math>";
+        test("ja", style, expr, "f オブ x 合成 g, オブ y")?;
+        // no オブ after this limit
+        let expr = format!("<math><munder><mi>lim</mi><mrow><mi>x</mi><mo>→</mo><mn>0</mn></mrow></munder><mo>&#x2061;</mo><mrow>{sum}</mrow></math>");
+        test("ja", style, &expr, "極限 x 近づく 0; エー プラス b")?;
+    }
     return Ok(());
 }
 
