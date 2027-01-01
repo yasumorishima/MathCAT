@@ -3764,3 +3764,30 @@ fn leibniz_derivative_verbosity() -> Result<()> {
     test_prefs("ja", "SimpleSpeak", vec![("Verbosity", "Verbose")], partial_second, "y の x に関する 2 階 偏導関数")?;
     return Ok(());
 }
+
+/// ∂²f/∂x∂y and ∂²/∂x∂y f are partial derivatives like ∂²f/∂x². They have the same words as the intent "partial-derivative".
+/// If the orders don't add up, or the operator has no function, it is still a fraction.
+#[test]
+fn mixed_partial_derivatives() -> Result<()> {
+    let second = "<math><mfrac><mrow><msup><mo>∂</mo><mn>2</mn></msup><mi>f</mi></mrow><mrow><mo>∂</mo><mi>x</mi><mo>∂</mo><mi>y</mi></mrow></mfrac></math>";
+    let second_operator = "<math><mfrac><msup><mo>∂</mo><mn>2</mn></msup><mrow><mo>∂</mo><mi>x</mi><mo>∂</mo><mi>y</mi></mrow></mfrac><mi>f</mi></math>";
+    let third = "<math><mfrac><mrow><msup><mo>∂</mo><mn>3</mn></msup><mi>f</mi></mrow><mrow><mo>∂</mo><msup><mi>x</mi><mn>2</mn></msup><mo>∂</mo><mi>y</mi></mrow></mfrac></math>";
+    for style in ["SimpleSpeak", "ClearSpeak"] {
+        test_prefs("ja", style, vec![("Verbosity", "Terse")], second, "偏微分 の 2 乗 f バイ 偏微分 x 偏微分 y")?;
+        test_prefs("ja", style, vec![("Verbosity", "Medium")], second, "偏微分 の 2 乗 f バイ 偏微分 x 偏微分 y")?;
+        test_prefs("ja", style, vec![("Verbosity", "Verbose")], second, "f の x について 1 回 y について 1 回 の 2 階 偏導関数")?;
+        test_prefs("ja", style, vec![("Verbosity", "Terse")], second_operator, "偏微分 の 2 乗 f バイ 偏微分 x 偏微分 y")?;
+        test_prefs("ja", style, vec![("Verbosity", "Medium")], second_operator, "偏微分 の 2 乗 f バイ 偏微分 x 偏微分 y")?;
+        test_prefs("ja", style, vec![("Verbosity", "Verbose")], second_operator, "f の x について 1 回 y について 1 回 の 2 階 偏導関数")?;
+        test_prefs("ja", style, vec![("Verbosity", "Terse")], third, "偏微分 の 3 乗 f バイ 偏微分 x の 2 乗 偏微分 y")?;
+        test_prefs("ja", style, vec![("Verbosity", "Medium")], third, "偏微分 の 3 乗 f バイ 偏微分 x の 2 乗 偏微分 y")?;
+        test_prefs("ja", style, vec![("Verbosity", "Verbose")], third, "f の x について 2 回 y について 1 回 の 3 階 偏導関数")?;
+    }
+    let wrong_order = "<math><mfrac><mrow><msup><mo>∂</mo><mn>3</mn></msup><mi>f</mi></mrow><mrow><mo>∂</mo><mi>x</mi><mo>∂</mo><mi>y</mi></mrow></mfrac></math>";
+    test("ja", "SimpleSpeak", wrong_order, "分数, 偏微分 の 3 乗 f, オーバー, 偏微分 x 偏微分 y, 分数終了")?;
+    test("ja", "ClearSpeak", wrong_order, "分数; 偏微分 の 3 乗 f; オーバー 偏微分 x 偏微分 y")?;
+    let plus = "<math><mfrac><msup><mo>∂</mo><mn>2</mn></msup><mrow><mo>∂</mo><mi>x</mi><mo>∂</mo><mi>y</mi></mrow></mfrac><mo>+</mo><mi>f</mi></math>";
+    test("ja", "SimpleSpeak", plus, "分数, 偏微分 の 2 乗, オーバー, 偏微分 x 偏微分 y, 分数終了; プラス f")?;
+    test("ja", "ClearSpeak", plus, "分数; 偏微分 の 2 乗; オーバー 偏微分 x 偏微分 y; プラス f")?;
+    return Ok(());
+}
