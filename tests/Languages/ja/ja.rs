@@ -651,6 +651,8 @@ fn close_paren_of_an_argument() -> Result<()> {
         test("ja", style, &format!("<math>{limit}<mi>x</mi><mi>y</mi></math>"), "極限 x 近づく 0; x; y")?;
         test("ja", style, &format!("<math>{sum}<mi>z</mi></math>"), "サイン, 丸カッコ, x プラス y, 丸カッコ閉じ; z")?;
         test("ja", style, &format!("<math intent=':literal'>{f}<mi>y</mi></math>"), "f, 丸カッコ x 丸カッコ閉じ; y")?;
+        let expr = "<math><mi>f</mi><mo>&#x2061;</mo><mrow intent=':literal'><mo>(</mo><mi>x</mi><mo>)</mo></mrow><mo>&#x2062;</mo><mi>y</mi></math>";
+        test("ja", style, expr, "f オブ, 丸カッコ x 丸カッコ閉じ; y")?;
     }
     return Ok(());
 }

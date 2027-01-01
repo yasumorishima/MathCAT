@@ -353,9 +353,10 @@
 - name: close-paren-of-argument   # audit-ignore: says where the argument of a function ends
   tag: mo
   match:
-  - ".='\u2062' and not(ancestor-or-self::*[contains(@data-intent-property, ':literal:')]) and not(ancestor::*[*[1][.='(' or .='[']]) and"
+  - ".='\u2062' and not(ancestor::*[*[1][.='(' or .='[']]) and"
   - "(preceding-sibling::*[1] | preceding-sibling::*[1][self::m:minus and count(*)=1]/*[1])[self::m:apply-function or *[last()-1][.='\u2061']]"
-  - "  /*[last()][(IsBracketed(., '(', ')') or IsBracketed(., '[', ']')) and IsNode(*[2], 'simple')] and"
+  - "  /*[last()][(IsBracketed(., '(', ')') or IsBracketed(., '[', ']')) and IsNode(*[2], 'simple') and"
+  - "            not(ancestor-or-self::*[contains(@data-intent-property, ':literal:')])] and"
   - "not(following-sibling::*[1]/descendant-or-self::*[not(*)][1][self::m:mtext or .='d' or .='ⅆ' or .='𝑑'])"   # ∫ f(x) dx
   replace:
   - x: "preceding-sibling::*[1]/descendant::*[last()]"
