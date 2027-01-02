@@ -1023,6 +1023,15 @@ fn letter_with_prime_is_not_a_unit() -> Result<()> {
     // upright letters are often the names of points
     let expr = r#"<math><msup><mi mathvariant="normal">A</mi><mo>′</mo></msup><mi mathvariant="normal">B</mi></math>"#;
     test("en", "SimpleSpeak", expr, "cap eigh prime; cap b")?;
+    // a length: the letter before the equals sign isn't a unit either
+    let expr = r#"<math><msup><mi mathvariant="normal">A</mi><mo>′</mo></msup><mi mathvariant="normal">B</mi><mo>=</mo><mn>3</mn><mi>cm</mi></math>"#;
+    test("en", "SimpleSpeak", expr, "cap eigh prime; cap b, is equal to, 3 centi-metres")?;
+    // A'^2 in LaTeX: the prime and the power are in one mrow
+    let expr = r#"<math><msup><mi mathvariant="normal">A</mi><mrow><mo>′</mo><mn>2</mn></mrow></msup><mi mathvariant="normal">B</mi></math>"#;
+    test("en", "SimpleSpeak", expr, "cap eigh raised to the prime 2 power; cap b")?;
+    // the m after an italic variable with a prime is still a unit
+    let expr = r#"<math><msup><mi>x</mi><mo>′</mo></msup><mi mathvariant="normal">m</mi><mo>=</mo><mn>100</mn><mi>cm</mi></math>"#;
+    test("en", "SimpleSpeak", expr, "x prime, metres, is equal to, 100 centi-metres")?;
     // the same letter after a number is still a unit
     let expr = r#"<math><mn>3</mn><mi mathvariant="normal">A</mi></math>"#;
     test("en", "SimpleSpeak", expr, "3 amps")?;
