@@ -1070,6 +1070,8 @@ fn points_are_not_units() -> Result<()> {
     test("en", "SimpleSpeak", expr, "henry amps squared")?;
     let expr = r#"<math><mi mathvariant="normal">H</mi><mo lspace="0.170em" rspace="0em">&#x2062;</mo><msup><mi mathvariant="normal">A</mi><mn>2</mn></msup></math>"#;
     test("en", "SimpleSpeak", expr, "henry amps squared")?;
+    let expr = r#"<math><mi class="MathML-unit">A</mi><mo>=</mo><mi mathvariant="normal">A</mi></math>"#;
+    test("en", "SimpleSpeak", expr, "amps is equal to amps")?;
     let expr = r#"<math><mi class="MathML-unit" mathvariant="normal">H</mi><msup><mi mathvariant="normal">A</mi><mn>2</mn></msup></math>"#;
     test("en", "SimpleSpeak", expr, "henry amps squared")?;
     let expr = r#"<math><mi mathvariant="normal">H</mi><mo rspace="thinmathspace">&#x2062;</mo><msup><mi mathvariant="normal">A</mi><mn>2</mn></msup></math>"#;

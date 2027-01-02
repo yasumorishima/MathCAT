@@ -423,10 +423,14 @@ fn confirm_likely_units(mathml: Element<'_>) {
 			mathml_element_children(el).first().is_some_and(|base| base.attribute_value("mathvariant").as_deref() == Some("normal"));
 	}
 
+	/// The author marked it as a unit, in either of the two ways that Intent/general.yaml knows.
+	fn is_marked_unit(el: Element<'_>) -> bool {
+		return has_intent(el, ":unit") || el.attribute_value("class").is_some_and(|class| as_str!(class) == "MathML-unit");
+	}
+
 	/// A capital letter that isn't marked as a unit by the author.
 	fn is_capital(el: Element<'_>) -> bool {
-		let is_marked = has_intent(el, ":unit") || el.attribute_value("class").is_some_and(|class| as_str!(class) == "MathML-unit");
-		if name(el) != "mi" || is_marked {
+		if name(el) != "mi" || is_marked_unit(el) {
 			return false;
 		}
 		let text = as_text(el);
@@ -438,7 +442,8 @@ fn confirm_likely_units(mathml: Element<'_>) {
 		if name(el) == "msub" || has_prime(el) {
 			return mathml_element_children(el).first().is_some_and(|base| is_letter_name(*base));
 		}
-		return name(el) == "mi" && as_str!(as_text(el)).chars().count() == 1 && (is_capital(el) || !is_unit_candidate_factor(el));
+		return name(el) == "mi" && !is_marked_unit(el) && as_str!(as_text(el)).chars().count() == 1 &&
+			(is_capital(el) || !is_unit_candidate_factor(el));
 	}
 
 	/// Two capital letters and a square with nothing between them are the square of a length (AB²), not ampere byte².
