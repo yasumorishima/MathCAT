@@ -1210,6 +1210,54 @@ fn geometry_verbose_from_to() -> Result<()> {
     return Ok(());
 }
 
+/// The gradient and the Laplacian of 𝛁 with an arrow have the same words as those of 𝛁 without the arrow.
+#[test]
+fn bold_nabla_with_arrow() -> Result<()> {
+    let gradient = "<math><mover><mo>𝛁</mo><mo>→</mo></mover><mi>f</mi></math>";
+    test_prefs("ja", "SimpleSpeak", vec![("Verbosity", "Medium")], gradient, "勾配 f")?;
+    test_prefs("ja", "ClearSpeak", vec![("Verbosity", "Medium")], gradient, "勾配 f")?;
+    let harpoon = "<math><mover><mo>𝛁</mo><mo>⇀</mo></mover><mi>f</mi></math>";
+    test_prefs("ja", "SimpleSpeak", vec![("Verbosity", "Medium")], harpoon, "勾配 f")?;
+    test_prefs("ja", "ClearSpeak", vec![("Verbosity", "Medium")], harpoon, "勾配 f")?;
+    let gradient_of = "<math><mover><mo>𝛁</mo><mo>→</mo></mover><mi>f</mi><mo>(</mo><mi>x</mi><mo>)</mo></math>";
+    test_prefs("ja", "SimpleSpeak", vec![("Verbosity", "Medium")], gradient_of, "勾配 オブ f オブ x")?;
+    test_prefs("ja", "ClearSpeak", vec![("Verbosity", "Medium")], gradient_of, "勾配 オブ f オブ x")?;
+    let fraction = "<math><mover><mo>𝛁</mo><mo>→</mo></mover><mfrac><mn>1</mn><mi>r</mi></mfrac></math>";
+    test_prefs("ja", "SimpleSpeak", vec![("Verbosity", "Medium")], fraction, "勾配 オブ; 1 オーバー r")?;
+    test_prefs("ja", "ClearSpeak", vec![("Verbosity", "Medium")], fraction, "勾配 オブ; 1 オーバー r")?;
+    let laplacian = "<math><msup><mover><mo>𝛁</mo><mo>→</mo></mover><mn>2</mn></msup><mi>f</mi></math>";
+    test_prefs("ja", "SimpleSpeak", vec![("Verbosity", "Medium")], laplacian, "ラプラシアン f")?;
+    test_prefs("ja", "ClearSpeak", vec![("Verbosity", "Medium")], laplacian, "ラプラシアン f")?;
+    let laplacian_of = "<math><msup><mover><mo>𝛁</mo><mo>→</mo></mover><mn>2</mn></msup><mi>f</mi><mo>(</mo><mi>x</mi><mo>)</mo></math>";
+    test_prefs("ja", "SimpleSpeak", vec![("Verbosity", "Medium")], laplacian_of, "ラプラシアン オブ f オブ x")?;
+    test_prefs("ja", "ClearSpeak", vec![("Verbosity", "Medium")], laplacian_of, "ラプラシアン オブ f オブ x")?;
+    let laplacian_alone = "<math><msup><mover><mo>𝛁</mo><mo>→</mo></mover><mn>2</mn></msup></math>";
+    test_prefs("ja", "SimpleSpeak", vec![("Verbosity", "Medium")], laplacian_alone, "ラプラシアン")?;
+    test_prefs("ja", "ClearSpeak", vec![("Verbosity", "Medium")], laplacian_alone, "ラプラシアン")?;
+    test_prefs("ja", "SimpleSpeak", vec![("Verbosity", "Terse")], gradient, "デル f")?;
+    test_prefs("ja", "ClearSpeak", vec![("Verbosity", "Terse")], gradient, "デル f")?;
+    // These don't change.
+    let alone = "<math><mover><mo>𝛁</mo><mo>→</mo></mover></math>";
+    test_prefs("ja", "SimpleSpeak", vec![("Verbosity", "Medium")], alone, "太字 ナブラ")?;
+    test_prefs("ja", "ClearSpeak", vec![("Verbosity", "Medium")], alone, "太字 ナブラ")?;
+    let divergence = "<math><mover><mo>𝛁</mo><mo>→</mo></mover><mo>⋅</mo><mover><mi>A</mi><mo>→</mo></mover></math>";
+    test_prefs("ja", "SimpleSpeak", vec![("Verbosity", "Medium")], divergence, "発散 オブ ベクトル おおもじ エー")?;
+    test_prefs("ja", "ClearSpeak", vec![("Verbosity", "Medium")], divergence, "発散 オブ ベクトル おおもじ エー")?;
+    let cubed = "<math><msup><mover><mo>𝛁</mo><mo>→</mo></mover><mn>3</mn></msup><mi>f</mi></math>";
+    test_prefs("ja", "SimpleSpeak", vec![("Verbosity", "Medium")], cubed, "太字 ナブラ の 3 乗 f")?;
+    test_prefs("ja", "ClearSpeak", vec![("Verbosity", "Medium")], cubed, "太字 ナブラ の 3 乗 f")?;
+    let subscript = "<math><msub><mover><mo>𝛁</mo><mo>→</mo></mover><mi>x</mi></msub><mi>f</mi></math>";
+    test_prefs("ja", "SimpleSpeak", vec![("Verbosity", "Medium")], subscript, "太字 ナブラ 下付き x, f")?;
+    test_prefs("ja", "ClearSpeak", vec![("Verbosity", "Medium")], subscript, "太字 ナブラ 下付き x, f")?;
+    let equation = "<math><mover><mo>𝛁</mo><mo>→</mo></mover><mo>=</mo><mi>D</mi></math>";
+    test_prefs("ja", "SimpleSpeak", vec![("Verbosity", "Medium")], equation, "太字 ナブラ イコール おおもじ d")?;
+    test_prefs("ja", "ClearSpeak", vec![("Verbosity", "Medium")], equation, "太字 ナブラ イコール おおもじ d")?;
+    let literal = "<math><mrow intent=':literal'><mover><mo>𝛁</mo><mo>→</mo></mover><mi>f</mi></mrow></math>";
+    test_prefs("ja", "SimpleSpeak", vec![("Verbosity", "Medium")], literal, "太字 ナブラ 上に 右向き矢印 付き, f")?;
+    test_prefs("ja", "ClearSpeak", vec![("Verbosity", "Medium")], literal, "太字 ナブラ 上に 右向き矢印 付き, f")?;
+    return Ok(());
+}
+
 /// ∇ with an arrow is the same operator as ∇; the English words "modified variable" were spoken.
 #[test]
 fn nabla_with_arrow() -> Result<()> {
@@ -1223,8 +1271,8 @@ fn nabla_with_arrow() -> Result<()> {
     test_prefs("ja", "SimpleSpeak", vec![("Verbosity", "Medium")], equation, "ナブラ イコール おおもじ d")?;
     test_prefs("ja", "ClearSpeak", vec![("Verbosity", "Medium")], equation, "ナブラ イコール おおもじ d")?;
     let bold = "<math><mover><mo>𝛁</mo><mo>→</mo></mover><mi>f</mi></math>";
-    test_prefs("ja", "SimpleSpeak", vec![("Verbosity", "Medium")], bold, "太字 ナブラ f")?;
-    test_prefs("ja", "ClearSpeak", vec![("Verbosity", "Medium")], bold, "太字 ナブラ f")?;
+    test_prefs("ja", "SimpleSpeak", vec![("Verbosity", "Medium")], bold, "勾配 f")?;
+    test_prefs("ja", "ClearSpeak", vec![("Verbosity", "Medium")], bold, "勾配 f")?;
     // These have their own names.
     let gradient = "<math><mover><mo>∇</mo><mo>→</mo></mover><mi>f</mi></math>";
     test_prefs("ja", "SimpleSpeak", vec![("Verbosity", "Medium")], gradient, "勾配 f")?;
