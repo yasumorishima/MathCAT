@@ -136,3 +136,45 @@
           - T: "プラス"      # phrase(m 'plus' n)
           - x: "*[last()]"
   - T: "階 偏導関数"      # phrase(the fourth 'partial derivative')
+
+# ∇ with an arrow over it is the same operator as ∇
+- name: nabla-with-arrow   # audit-ignore: without this, the English name modified variable is spoken
+  tag: modified-variable
+  match: "count(*)=2 and *[1][.='∇' or .='𝛁'] and *[2][.='→' or .='⇀']"
+  replace:
+  - x: "*[1]"
+
+# Intent/calculus.yaml infers the gradient and the Laplacian of ∇ with an arrow, but not of 𝛁 with an arrow.
+- name: gradient-with-bold-arrow   # audit-ignore: same words as the intent gradient
+  tag: mrow
+  match: "count(*)=2 and *[1][self::m:modified-variable and count(*)=2 and *[1][.='𝛁'] and *[2][.='→' or .='⇀']] and name(BaseNode(*[2]))!='mo'"
+  replace:
+  - x: "SpeakIntentName('gradient', $Verbosity, 'function')"
+  - test:
+      if: "*[2][not(IsNode(., 'leaf') or (IsBracketed(., '', '') and (IsNode(*[2], 'leaf') or not(IsNode(*[2], 'simple')) or *[1][not(.='(' or .='[')])))]"
+      then:
+      - T: "オブ"      # phrase(the gradient 'of' f)
+      - test:
+          if: "*[2][self::m:fraction]"
+          then: [pause: medium]
+  - x: "*[2]"
+
+- name: laplacian-of-with-bold-arrow   # audit-ignore: same words as the intent laplacian
+  tag: mrow
+  match: "count(*)=2 and *[1][(self::m:msup or self::m:power) and *[1][self::m:modified-variable and count(*)=2 and *[1][.='𝛁'] and *[2][.='→' or .='⇀']] and *[2][self::m:mn and .='2']]"
+  replace:
+  - x: "SpeakIntentName('laplacian', $Verbosity, 'function')"
+  - test:
+      if: "*[2][not(IsNode(., 'leaf') or (IsBracketed(., '', '') and (IsNode(*[2], 'leaf') or not(IsNode(*[2], 'simple')) or *[1][not(.='(' or .='[')])))]"
+      then:
+      - T: "オブ"      # phrase(the gradient 'of' f)
+      - test:
+          if: "*[2][self::m:fraction]"
+          then: [pause: medium]
+  - x: "*[2]"
+
+- name: laplacian-with-bold-arrow   # audit-ignore: same words as the intent laplacian
+  tag: [msup, power]
+  match: "*[1][self::m:modified-variable and count(*)=2 and *[1][.='𝛁'] and *[2][.='→' or .='⇀']] and *[2][self::m:mn and .='2']"
+  replace:
+  - x: "SpeakIntentName('laplacian', $Verbosity, 'function')"
