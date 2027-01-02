@@ -1210,6 +1210,34 @@ fn geometry_verbose_from_to() -> Result<()> {
     return Ok(());
 }
 
+/// ∇ with an arrow is the same operator as ∇; the English words "modified variable" were spoken.
+#[test]
+fn nabla_with_arrow() -> Result<()> {
+    let nabla = "<math><mover><mo>∇</mo><mo>→</mo></mover></math>";
+    test_prefs("ja", "SimpleSpeak", vec![("Verbosity", "Medium")], nabla, "ナブラ")?;
+    test_prefs("ja", "ClearSpeak", vec![("Verbosity", "Medium")], nabla, "ナブラ")?;
+    let harpoon = "<math><mover><mo>∇</mo><mo>⇀</mo></mover></math>";
+    test_prefs("ja", "SimpleSpeak", vec![("Verbosity", "Medium")], harpoon, "ナブラ")?;
+    test_prefs("ja", "ClearSpeak", vec![("Verbosity", "Medium")], harpoon, "ナブラ")?;
+    let equation = "<math><mover><mo>∇</mo><mo>→</mo></mover><mo>=</mo><mi>D</mi></math>";
+    test_prefs("ja", "SimpleSpeak", vec![("Verbosity", "Medium")], equation, "ナブラ イコール おおもじ d")?;
+    test_prefs("ja", "ClearSpeak", vec![("Verbosity", "Medium")], equation, "ナブラ イコール おおもじ d")?;
+    let bold = "<math><mover><mo>𝛁</mo><mo>→</mo></mover><mi>f</mi></math>";
+    test_prefs("ja", "SimpleSpeak", vec![("Verbosity", "Medium")], bold, "太字 ナブラ f")?;
+    test_prefs("ja", "ClearSpeak", vec![("Verbosity", "Medium")], bold, "太字 ナブラ f")?;
+    // These have their own names.
+    let gradient = "<math><mover><mo>∇</mo><mo>→</mo></mover><mi>f</mi></math>";
+    test_prefs("ja", "SimpleSpeak", vec![("Verbosity", "Medium")], gradient, "勾配 f")?;
+    test_prefs("ja", "ClearSpeak", vec![("Verbosity", "Medium")], gradient, "勾配 f")?;
+    let divergence = "<math><mover><mo>∇</mo><mo>→</mo></mover><mo>⋅</mo><mover><mi>A</mi><mo>→</mo></mover></math>";
+    test_prefs("ja", "SimpleSpeak", vec![("Verbosity", "Medium")], divergence, "発散 オブ ベクトル おおもじ エー")?;
+    test_prefs("ja", "ClearSpeak", vec![("Verbosity", "Medium")], divergence, "発散 オブ ベクトル おおもじ エー")?;
+    let plain = "<math><mo>∇</mo></math>";
+    test_prefs("ja", "SimpleSpeak", vec![("Verbosity", "Medium")], plain, "ナブラ")?;
+    test_prefs("ja", "ClearSpeak", vec![("Verbosity", "Medium")], plain, "ナブラ")?;
+    return Ok(());
+}
+
 /// The measure of an angle is 「角 ABC の大きさ」: Japanese names the angle first. 角 is written
 /// かく because Open JTalk reads 角 before a pause as スミ (∠ABC = 90° was スミ, ...).
 /// 「角の大きさ ABC」 kept the English order.

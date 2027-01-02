@@ -136,3 +136,10 @@
           - T: "プラス"      # phrase(m 'plus' n)
           - x: "*[last()]"
   - T: "階 偏導関数"      # phrase(the fourth 'partial derivative')
+
+# ∇ with an arrow over it is the same operator as ∇
+- name: nabla-with-arrow   # audit-ignore: without this, the English name modified variable is spoken
+  tag: modified-variable
+  match: "count(*)=2 and *[1][.='∇' or .='𝛁'] and *[2][.='→' or .='⇀']"
+  replace:
+  - x: "*[1]"
