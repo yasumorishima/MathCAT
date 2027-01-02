@@ -847,7 +847,7 @@ fn confirm_likely_units(mathml: Element<'_>) {
 			let n = lhs_children.len();
 			if n >= 3 &&
 			   name(lhs_children[n - 2]) == "mo" && matches!(as_str!(as_text(lhs_children[n - 2])), "\u{2061}" | "\u{2062}") &&
-			   !is_squared_segment(&lhs_children) &&
+			   !is_squared_segment(&lhs_children[n - 3..]) &&		// AB², also in 2AB² = 9 cm²
 			   !is_upright_with_prime(lhs_children[n - 3]) &&		// the B in A′B = 3 cm is a point
 			   is_unit_candidate_factor(lhs_children[n - 1]) {
 				promote_likely_leaves_in(lhs_children[n - 1]);

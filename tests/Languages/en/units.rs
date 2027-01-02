@@ -1052,6 +1052,8 @@ fn points_are_not_units() -> Result<()> {
     test("en", "SimpleSpeak", expr, "newton amps to the negative 2")?;
     let expr = r#"<math><mi mathvariant="normal">A</mi><msup><mi mathvariant="normal">B</mi><mn>2</mn></msup><mo>=</mo><mn>9</mn><msup><mi>cm</mi><mn>2</mn></msup></math>"#;
     test("en", "SimpleSpeak", expr, "cap eigh cap b squared, is equal to, 9 centi-metres squared")?;
+    let expr = r#"<math><mn>2</mn><mi mathvariant="normal">A</mi><msup><mi mathvariant="normal">B</mi><mn>2</mn></msup><mo>=</mo><mn>9</mn><msup><mi>cm</mi><mn>2</mn></msup></math>"#;
+    test("en", "SimpleSpeak", expr, "2 cap eigh cap b squared; is equal to, 9 centi-metres squared")?;
     // a space before or after the letters doesn't matter
     let expr = r#"<math><mn>2</mn><mspace width="0.167em"/><mi mathvariant="normal">A</mi><msup><mi mathvariant="normal">B</mi><mn>2</mn></msup><mo>+</mo><mspace width="0.167em"/><mi mathvariant="normal">B</mi><msup><mi mathvariant="normal">C</mi><mn>2</mn></msup><mspace width="1em"/></math>"#;
     test("en", "SimpleSpeak", expr, "2 cap eigh cap b squared; plus cap b cap c squared")?;
