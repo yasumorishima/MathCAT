@@ -3751,7 +3751,8 @@ fn leibniz_derivatives() -> Result<()> {
     return Ok(());
 }
 
-/// The script of an "evaluated at" bar is on the bar alone (bar) or on the whole expression, as for \left. \right|. Both are read the same way.
+/// The script of an "evaluated at" bar is on the bar alone (bar) or on the whole expression, as for \left. \right|. Both are read
+/// the same way when the script is a number or has "=", or when there are two limits.
 #[test]
 fn evaluated_at_right_bar() -> Result<()> {
     let bar = "<math><mrow><mfrac><mrow><mi>d</mi><mi>y</mi></mrow><mrow><mi>d</mi><mi>x</mi></mrow></mfrac></mrow><msub><mo>|</mo><mrow><mi>x</mi><mo>=</mo><mn>0</mn></mrow></msub></math>";
@@ -3773,6 +3774,13 @@ fn evaluated_at_right_bar() -> Result<()> {
     let squared_without_parentheses = "<math><msup><msub><mrow><mo fence='true'></mo><mi>f</mi><mo>(</mo><mi>x</mi><mo>)</mo><mo fence='true'>|</mo></mrow><mrow><mi>x</mi><mo>=</mo><mn>0</mn></mrow></msub><mn>2</mn></msup></math>";
     test_prefs("ja", "SimpleSpeak", vec![("Verbosity", "Medium")], squared_without_parentheses, "f オブ x, 縦線 下付き x イコール 0 下付き終了 の 2 乗")?;
     test_prefs("ja", "ClearSpeak", vec![("Verbosity", "Medium")], squared_without_parentheses, "f オブ x, 縦線 下付き x イコール 0 下付き終了 の 2 乗")?;
+    // ∂f/∂x with y held constant, and f restricted to the set A, aren't values at a point.
+    let held_constant = "<math><msub><mrow><mo></mo><mfrac><mrow><mo>∂</mo><mi>f</mi></mrow><mrow><mo>∂</mo><mi>x</mi></mrow></mfrac><mo>|</mo></mrow><mrow><mi>y</mi></mrow></msub></math>";
+    test_prefs("ja", "SimpleSpeak", vec![("Verbosity", "Medium")], held_constant, "偏微分 f バイ 偏微分 x, 縦線 下付き y")?;
+    test_prefs("ja", "ClearSpeak", vec![("Verbosity", "Medium")], held_constant, "偏微分 f バイ 偏微分 x, 縦線 下付き y")?;
+    let restricted = "<math><msub><mrow><mo></mo><mi>f</mi><mo>|</mo></mrow><mrow><mi>A</mi></mrow></msub></math>";
+    test_prefs("ja", "SimpleSpeak", vec![("Verbosity", "Medium")], restricted, "f 縦線 下付き おおもじ エー")?;
+    test_prefs("ja", "ClearSpeak", vec![("Verbosity", "Medium")], restricted, "f 縦線 下付き おおもじ エー")?;
     // These bars belong to an absolute value and to a bra.
     let absolute = "<math><msub><mrow><mo>|</mo><mi>x</mi><mo>|</mo></mrow><mn>0</mn></msub></math>";
     test_prefs("ja", "SimpleSpeak", vec![("Verbosity", "Medium")], absolute, "絶対値 x 下付き 0")?;
