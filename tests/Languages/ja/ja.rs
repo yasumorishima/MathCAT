@@ -3859,6 +3859,49 @@ fn vector_with_two_points() -> Result<()> {
     return Ok(());
 }
 
+/// Letters written with the bold or italic characters, or with mathvariant="bold", are read as vectors as plain letters are.
+#[test]
+fn vector_with_styled_letters() -> Result<()> {
+    let italic = "<math><mover><mrow><mi>𝐴</mi><mi>𝐵</mi></mrow><mo>→</mo></mover></math>";
+    test_prefs("ja", "SimpleSpeak", vec![("Verbosity", "Medium")], italic, "ベクトル おおもじ エー おおもじ b")?;
+    test_prefs("ja", "ClearSpeak", vec![("Verbosity", "Medium")], italic, "ベクトル おおもじ エー おおもじ b")?;
+    let italic_subscript = "<math><mover><mrow><msub><mi>𝐴</mi><mn>1</mn></msub><mi>𝐵</mi></mrow><mo>→</mo></mover></math>";
+    test_prefs("ja", "SimpleSpeak", vec![("Verbosity", "Medium")], italic_subscript, "ベクトル おおもじ エー 下付き 1, おおもじ b")?;
+    test_prefs("ja", "ClearSpeak", vec![("Verbosity", "Medium")], italic_subscript, "ベクトル おおもじ エー 下付き 1, おおもじ b")?;
+    let bold = "<math><mover><mrow><mi>𝐀</mi><mi>𝐁</mi></mrow><mo>→</mo></mover></math>";
+    test_prefs("ja", "SimpleSpeak", vec![("Verbosity", "Medium")], bold, "ベクトル 太字 おおもじ エー 太字 おおもじ b")?;
+    test_prefs("ja", "ClearSpeak", vec![("Verbosity", "Medium")], bold, "ベクトル 太字 おおもじ エー 太字 おおもじ b")?;
+    let bold_italic = "<math><mover><mrow><mi>𝑨</mi><mi>𝑩</mi></mrow><mo>→</mo></mover></math>";
+    test_prefs("ja", "SimpleSpeak", vec![("Verbosity", "Medium")], bold_italic, "ベクトル 太字 おおもじ エー 太字 おおもじ b")?;
+    test_prefs("ja", "ClearSpeak", vec![("Verbosity", "Medium")], bold_italic, "ベクトル 太字 おおもじ エー 太字 おおもじ b")?;
+    let variant = "<math><mover><mrow><mi mathvariant='bold'>A</mi><mi mathvariant='bold'>B</mi></mrow><mo>→</mo></mover></math>";
+    test_prefs("ja", "SimpleSpeak", vec![("Verbosity", "Medium")], variant, "ベクトル 太字 おおもじ エー 太字 おおもじ b")?;
+    test_prefs("ja", "ClearSpeak", vec![("Verbosity", "Medium")], variant, "ベクトル 太字 おおもじ エー 太字 おおもじ b")?;
+    let product = "<math><mover><mi>𝐴</mi><mo>→</mo></mover><mi>𝐵</mi></math>";
+    test_prefs("ja", "SimpleSpeak", vec![("Verbosity", "Medium")], product, "ベクトル おおもじ エー; 掛ける おおもじ b")?;
+    test_prefs("ja", "ClearSpeak", vec![("Verbosity", "Medium")], product, "ベクトル おおもじ エー; 掛ける おおもじ b")?;
+    let product_subscript = "<math><mover><msub><mi>𝐴</mi><mn>1</mn></msub><mo>→</mo></mover><mi>𝐵</mi></math>";
+    test_prefs("ja", "SimpleSpeak", vec![("Verbosity", "Medium")], product_subscript, "ベクトル おおもじ エー 下付き 1; 掛ける おおもじ b")?;
+    test_prefs("ja", "ClearSpeak", vec![("Verbosity", "Medium")], product_subscript, "ベクトル おおもじ エー 下付き 1; 掛ける おおもじ b")?;
+    // These don't change.
+    let integral = "<math><mo>∫</mo><mover><mi>𝐹</mi><mo>→</mo></mover><mi>𝑑</mi><mi>𝑡</mi></math>";
+    test_prefs("ja", "SimpleSpeak", vec![("Verbosity", "Medium")], integral, "インテグラル オブ ベクトル おおもじ f; d t")?;
+    test_prefs("ja", "ClearSpeak", vec![("Verbosity", "Medium")], integral, "インテグラル オブ ベクトル おおもじ f; d t")?;
+    let small = "<math><mover><mrow><mi>𝑎</mi><mi>𝑏</mi></mrow><mo>→</mo></mover></math>";
+    test_prefs("ja", "SimpleSpeak", vec![("Verbosity", "Medium")], small, "式 エー b 上に 右向き矢印 付き")?;
+    test_prefs("ja", "ClearSpeak", vec![("Verbosity", "Medium")], small, "式 エー b 上に 右向き矢印 付き")?;
+    let one = "<math><mover><mi>𝐴</mi><mo>→</mo></mover></math>";
+    test_prefs("ja", "SimpleSpeak", vec![("Verbosity", "Medium")], one, "ベクトル おおもじ エー")?;
+    test_prefs("ja", "ClearSpeak", vec![("Verbosity", "Medium")], one, "ベクトル おおもじ エー")?;
+    let literal = "<math><mover intent=':literal'><mrow><mi>𝐴</mi><mi>𝐵</mi></mrow><mo>→</mo></mover></math>";
+    test_prefs("ja", "SimpleSpeak", vec![("Verbosity", "Medium")], literal, "式 おおもじ エー, おおもじ b 上に 右向き矢印 付き")?;
+    test_prefs("ja", "ClearSpeak", vec![("Verbosity", "Medium")], literal, "式 おおもじ エー, おおもじ b 上に 右向き矢印 付き")?;
+    // Without "capital", d is still the d of the integral.
+    test_prefs("ja", "SimpleSpeak", vec![("Verbosity", "Medium"), ("Impairment", "LearningDisability")], integral, "インテグラル オブ ベクトル f; d t")?;
+    test_prefs("ja", "ClearSpeak", vec![("Verbosity", "Medium"), ("Impairment", "LearningDisability")], integral, "インテグラル オブ ベクトル f; d t")?;
+    return Ok(());
+}
+
 /// Purpose: a menclose with only a line on the top and/or bottom is spoken like a bar over and/or under its contents.
 #[test]
 fn menclose_top_and_bottom_lines() -> Result<()> {
