@@ -425,7 +425,8 @@ fn confirm_likely_units(mathml: Element<'_>) {
 
 	/// A capital letter that isn't marked as a unit by the author.
 	fn is_capital(el: Element<'_>) -> bool {
-		if name(el) != "mi" || has_intent(el, ":unit") {
+		let is_marked = has_intent(el, ":unit") || el.attribute_value("class").is_some_and(|class| as_str!(class) == "MathML-unit");
+		if name(el) != "mi" || is_marked {
 			return false;
 		}
 		let text = as_text(el);
@@ -448,12 +449,24 @@ fn confirm_likely_units(mathml: Element<'_>) {
 		}
 		let power = mathml_element_children(children[2]);
 		return is_capital(children[0]) && is_capital(power[0]) && name(power[1]) == "mn" && as_str!(as_text(power[1])) == "2" &&
-			![children[0], children[1], children[2], power[0]].iter().any(|el| has_space(*el));
+			!has_space_before(children[1]) && !has_space_after(children[1]) &&
+			!has_space_after(children[0]) && !has_space_before(children[2]) && !has_space_before(power[0]);
 
-		fn has_space(el: Element<'_>) -> bool {
-			return ["data-previous-space-width", "data-following-space-width"].iter().any(|attr| el.attribute(*attr).is_some()) ||
-				["lspace", "rspace"].iter().any(|attr| el.attribute_value(*attr)
-					.is_some_and(|width| crate::xpath_functions::em_from_value(as_str!(width)) > 0.0));
+		// Only the space between the two letters matters, not what is before or after them (2\,AB², AB² + \,BC²)
+		fn has_space_before(el: Element<'_>) -> bool {
+			return el.attribute("data-previous-space-width").is_some() || is_wide(el, "lspace");
+		}
+
+		fn has_space_after(el: Element<'_>) -> bool {
+			return el.attribute("data-following-space-width").is_some() || is_wide(el, "rspace");
+		}
+
+		fn is_wide(el: Element<'_>, attr: &str) -> bool {
+			return el.attribute_value(attr).is_some_and(|width| {
+				let value = as_str!(width);
+				// "thinmathspace", etc.
+				(value.ends_with("mathspace") && !value.starts_with("negative")) || crate::xpath_functions::em_from_value(value) > 0.0
+			});
 		}
 	}
 
