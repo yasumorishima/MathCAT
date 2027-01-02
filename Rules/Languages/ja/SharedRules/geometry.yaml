@@ -50,9 +50,9 @@
   match:
   - ".='\u2062' and not(ancestor-or-self::*[contains(@data-intent-property, ':literal:')]) and"
   - "(preceding-sibling::*[1]/descendant-or-self::*[not(*)])[last()][self::m:mi and"
-  - "  (contains('ABCDEFGHIJKLMNOPQRSTUVWXYZ', .) or $Impairment='LearningDisability' and contains('abcdefghijklmnopqrstuvwxyz', .))]/parent::m:vector[count(*)=1] and"
+  - "  (contains('ABCDEFGHIJKLMNOPQRSTUVWXYZ', substring(., 1, 1)) or $Impairment='LearningDisability' and contains('abcdefghijklmnopqrstuvwxyz', .))]/parent::m:vector[count(*)=1] and"
   - "following-sibling::*[1]/descendant-or-self::*[not(*)][1][self::m:mi and not(parent::m:vector or parent::m:ray) and"
-  - "  (contains('ABCDEFGHIJKLMNOPQRSTUVWXYZ', .) or $Impairment='LearningDisability' and contains('abcdefghijklmnopqrstuvwxyz', .)) and"
+  - "  (contains('ABCDEFGHIJKLMNOPQRSTUVWXYZ', substring(., 1, 1)) or $Impairment='LearningDisability' and contains('abcdefghijklmnopqrstuvwxyz', .)) and"
   - "  not(.='d' and following::*[not(*)][1][.='\u2062'] and"   # the d of ∫ F dt
   - "    ancestor-or-self::*/preceding-sibling::*[self::m:definite-integral or not(self::m:mrow) and (self::m:mo | *[1][self::m:mo])[contains('∫∬∭∮∯∰∱∲∳⨋⨌⨍⨎⨏⨐⨑⨒⨓⨔⨕⨖⨗⨘⨙⨚⨛⨜', .)]])]"
   replace:
@@ -63,9 +63,9 @@
   tag: mo
   match:
   - ".='\u2061' and $Verbosity='Terse' and preceding-sibling::*[1][self::m:vector and count(*)=1]/*[1][self::m:mi and"
-  - "  (contains('ABCDEFGHIJKLMNOPQRSTUVWXYZ', .) or $Impairment='LearningDisability' and contains('abcdefghijklmnopqrstuvwxyz', .))] and"
+  - "  (contains('ABCDEFGHIJKLMNOPQRSTUVWXYZ', substring(., 1, 1)) or $Impairment='LearningDisability' and contains('abcdefghijklmnopqrstuvwxyz', .))] and"
   - "following-sibling::*[1]/descendant-or-self::*[not(*) and not(contains('([', .))][1][self::m:mi and not(parent::m:vector or parent::m:ray) and"
-  - "  (contains('ABCDEFGHIJKLMNOPQRSTUVWXYZ', .) or $Impairment='LearningDisability' and contains('abcdefghijklmnopqrstuvwxyz', .))]"
+  - "  (contains('ABCDEFGHIJKLMNOPQRSTUVWXYZ', substring(., 1, 1)) or $Impairment='LearningDisability' and contains('abcdefghijklmnopqrstuvwxyz', .))]"
   replace:
   - T: "オブ"
 
