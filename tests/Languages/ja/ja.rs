@@ -3744,6 +3744,17 @@ fn boundary_of_a_set() -> Result<()> {
     test_prefs("ja", "SimpleSpeak", vec![("Verbosity", "Medium")], empty, "境界 おおもじ d, イコール くう集合")?;
     test_prefs("ja", "ClearSpeak", vec![("Verbosity", "Medium")], empty, "境界 おおもじ d, イコール くう集合")?;
     test_prefs("ja", "SimpleSpeak", vec![("Verbosity", "Terse")], element, "x 要素オブ, 境界 おおもじ d")?;
+    // Word and some converters write the italic letter itself.
+    let italic = "<math><mi>x</mi><mo>∈</mo><mo>∂</mo><mi>𝛺</mi></math>";
+    test_prefs("ja", "SimpleSpeak", vec![("Verbosity", "Medium")], italic, "x 要素オブ, 境界 おおもじ オメガ")?;
+    test_prefs("ja", "ClearSpeak", vec![("Verbosity", "Medium")], italic, "x げんオブ, 境界 おおもじ オメガ")?;
+    // The set symbol has to be in the same part of a fraction: ∩ is, but ∈ before ∂U/∂T isn't.
+    let ratio = "<math><mfrac><mrow><mi>μ</mi><mo>(</mo><mi>A</mi><mo>∩</mo><mo>∂</mo><mi>D</mi><mo>)</mo></mrow><mrow><mi>μ</mi><mo>(</mo><mi>A</mi><mo>)</mo></mrow></mfrac></math>";
+    test_prefs("ja", "SimpleSpeak", vec![("Verbosity", "Medium")], ratio, "分数, ミュー; 丸カッコ; おおもじ エー, 交わり 境界 おおもじ d; 丸カッコ閉じ, オーバー, ミュー オブ おおもじ エー, 分数終了")?;
+    test_prefs("ja", "ClearSpeak", vec![("Verbosity", "Medium")], ratio, "分数; ミュー; 丸カッコ; おおもじ エー, 交わり 境界 おおもじ d; 丸カッコ閉じ; オーバー ミュー オブ おおもじ エー")?;
+    let before_derivative = "<math><mi>x</mi><mo>∈</mo><mfrac><mrow><mo>∂</mo><mi>U</mi></mrow><mrow><mo>∂</mo><mi>T</mi></mrow></mfrac></math>";
+    test_prefs("ja", "SimpleSpeak", vec![("Verbosity", "Medium")], before_derivative, "x 要素オブ, 偏微分 おおもじ u バイ 偏微分 おおもじ t")?;
+    test_prefs("ja", "ClearSpeak", vec![("Verbosity", "Medium")], before_derivative, "x げんオブ, 偏微分 おおもじ u バイ 偏微分 おおもじ t")?;
     // ∂D alone looks the same as the ∂U of a derivative, and ∂F can be the subdifferential or the derivative of a function.
     let alone = "<math><mo>∂</mo><mi>D</mi></math>";
     test_prefs("ja", "SimpleSpeak", vec![("Verbosity", "Medium")], alone, "偏微分 おおもじ d")?;

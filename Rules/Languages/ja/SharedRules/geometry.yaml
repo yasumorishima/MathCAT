@@ -102,12 +102,13 @@
   match:
   - "(.='∂' or .='𝜕') and not(ancestor-or-self::*[contains(@data-intent-property, ':literal:')]) and"
   - "parent::m:mrow[count(*)=2] and following-sibling::*[1]/descendant-or-self::*[not(*)][1][self::m:mi and"
-  - "  contains('ABCDEFGHIJKLMNOPQRSTUVWXYZΓΔΘΛΞΠΣΦΨΩ', .)] and"
+  - "  contains('ABCDEFGHIJKLMNOPQRSTUVWXYZΓΔΘΛΞΠΣΦΨΩ𝐴𝐵𝐶𝐷𝐸𝐹𝐺𝐻𝐼𝐽𝐾𝐿𝑀𝑁𝑂𝑃𝑄𝑅𝑆𝑇𝑈𝑉𝑊𝑋𝑌𝑍𝛤𝛥𝛩𝛬𝛯𝛱𝛴𝛷𝛹𝛺𝒜ℬ𝒞𝒟ℰℱ𝒢ℋℐ𝒥𝒦ℒℳ𝒩𝒪𝒫𝒬ℛ𝒮𝒯𝒰𝒱𝒲𝒳𝒴𝒵𝔸𝔹ℂ𝔻𝔼𝔽𝔾ℍ𝕀𝕁𝕂𝕃𝕄ℕ𝕆ℙℚℝ𝕊𝕋𝕌𝕍𝕎𝕏𝕐ℤ', .)] and"
   - "(ancestor::*[parent::*[count(*) > 1]/*[1][.!='' and contains('∫∬∭∮∯∰∱∲∳', .)] and preceding-sibling::*][1][not(parent::m:mrow)] or"
-  - " not(ancestor::m:fraction or ancestor::m:mfrac) and"
     # not a subdifferential, 0 ∈ ∂F(x)
-  - "  not(following-sibling::*[1][self::m:mrow] or following-sibling::*[1]/following::*[not(*)][1][.='\u2062' or .='(']) and"
-  - "  (preceding::*[not(*)][1][.!='' and contains('∈∉∋∌⊂⊃⊄⊅⊆⊇⊈⊉⊊⊋∪∩∖∅', .)] or"
-  - "   following-sibling::*[1]/following::*[not(*)][1][.!='' and contains('∋∌⊂⊃⊄⊅⊆⊇⊈⊉⊊⊋∪∩∖∅', .) or .='=' and following::*[not(*)][1][.='∅']]))"
+  - " not(following-sibling::*[1][self::m:mrow] or following-sibling::*[1]/following::*[not(*)][1][.='\u2062' or .='(']) and"
+    # a set symbol before or after the fraction ∂U/∂T says nothing about the U
+  - " (preceding::*[not(*)][1][.!='' and contains('∈∉∋∌⊂⊃⊄⊅⊆⊇⊈⊉⊊⊋∪∩∖∅', .)] and count(preceding::*[not(*)][1]/ancestor::*[self::m:fraction or self::m:mfrac]) = count(ancestor::*[self::m:fraction or self::m:mfrac]) or"
+  - "  following-sibling::*[1]/following::*[not(*)][1][.!='' and contains('∋∌⊂⊃⊄⊅⊆⊇⊈⊉⊊⊋∪∩∖∅', .) or .='=' and following::*[not(*)][1][.='∅']] and"
+  - "  count(following-sibling::*[1]/following::*[not(*)][1]/ancestor::*[self::m:fraction or self::m:mfrac]) = count(ancestor::*[self::m:fraction or self::m:mfrac])))"
   replace:
   - T: "境界"      # phrase(the 'boundary' of D)
