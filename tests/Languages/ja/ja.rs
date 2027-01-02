@@ -3744,7 +3744,7 @@ fn boundary_of_a_set() -> Result<()> {
     test_prefs("ja", "SimpleSpeak", vec![("Verbosity", "Medium")], empty, "境界 おおもじ d, イコール くう集合")?;
     test_prefs("ja", "ClearSpeak", vec![("Verbosity", "Medium")], empty, "境界 おおもじ d, イコール くう集合")?;
     test_prefs("ja", "SimpleSpeak", vec![("Verbosity", "Terse")], element, "x 要素オブ, 境界 おおもじ d")?;
-    // Word and some converters write the italic letter itself.
+    // An italic capital can also be a character of its own.
     let italic = "<math><mi>x</mi><mo>∈</mo><mo>∂</mo><mi>𝛺</mi></math>";
     test_prefs("ja", "SimpleSpeak", vec![("Verbosity", "Medium")], italic, "x 要素オブ, 境界 おおもじ オメガ")?;
     test_prefs("ja", "ClearSpeak", vec![("Verbosity", "Medium")], italic, "x げんオブ, 境界 おおもじ オメガ")?;
