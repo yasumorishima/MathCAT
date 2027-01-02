@@ -423,6 +423,58 @@ fn confirm_likely_units(mathml: Element<'_>) {
 			mathml_element_children(el).first().is_some_and(|base| base.attribute_value("mathvariant").as_deref() == Some("normal"));
 	}
 
+	/// The author marked it as a unit, in either of the two ways that Intent/general.yaml knows.
+	fn is_marked_unit(el: Element<'_>) -> bool {
+		return has_intent(el, ":unit") || el.attribute_value("class").is_some_and(|class| as_str!(class) == "MathML-unit");
+	}
+
+	/// A capital letter that isn't marked as a unit by the author.
+	fn is_capital(el: Element<'_>) -> bool {
+		if name(el) != "mi" || is_marked_unit(el) {
+			return false;
+		}
+		let text = as_text(el);
+		return text.len() == 1 && as_str!(text).starts_with(|ch: char| ch.is_ascii_uppercase());
+	}
+
+	/// One letter that is likely the name of a point or a variable: "A", "x", "A′" or "A₁", but not "Ω" or "s" if they can be units.
+	fn is_letter_name(el: Element<'_>) -> bool {
+		if name(el) == "msub" || has_prime(el) {
+			return mathml_element_children(el).first().is_some_and(|base| is_letter_name(*base));
+		}
+		return name(el) == "mi" && !is_marked_unit(el) && as_str!(as_text(el)).chars().count() == 1 &&
+			(is_capital(el) || !is_unit_candidate_factor(el));
+	}
+
+	/// Two capital letters and a square with nothing between them are the square of a length (AB²), not ampere byte².
+	/// Other exponents (N A⁻²) and units with a space between them (H\,A²) are left alone.
+	fn is_squared_segment(children: &[Element<'_>]) -> bool {
+		if children.len() != 3 || name(children[1]) != "mo" || as_str!(as_text(children[1])) != "\u{2062}" || name(children[2]) != "msup" {
+			return false;
+		}
+		let power = mathml_element_children(children[2]);
+		return is_capital(children[0]) && is_capital(power[0]) && name(power[1]) == "mn" && as_str!(as_text(power[1])) == "2" &&
+			!has_space_before(children[1]) && !has_space_after(children[1]) &&
+			!has_space_after(children[0]) && !has_space_before(children[2]) && !has_space_before(power[0]);
+
+		// Only the space between the two letters matters, not what is before or after them (2\,AB², AB² + \,BC²)
+		fn has_space_before(el: Element<'_>) -> bool {
+			return el.attribute("data-previous-space-width").is_some() || is_wide(el, "lspace");
+		}
+
+		fn has_space_after(el: Element<'_>) -> bool {
+			return el.attribute("data-following-space-width").is_some() || is_wide(el, "rspace");
+		}
+
+		fn is_wide(el: Element<'_>, attr: &str) -> bool {
+			return el.attribute_value(attr).is_some_and(|width| {
+				let value = as_str!(width);
+				// "thinmathspace", etc.
+				(value.ends_with("mathspace") && !value.starts_with("negative")) || crate::xpath_functions::em_from_value(value) > 0.0
+			});
+		}
+	}
+
 	fn is_equals_op(el: Element<'_>) -> bool {
 		return name(el) == "mo" && as_str!(as_text(el)) == "=";
 	}
@@ -457,7 +509,7 @@ fn confirm_likely_units(mathml: Element<'_>) {
 	}
 
 	fn is_unit_product_or_quotient_children(children: &[Element<'_>]) -> bool {
-		if children.is_empty() {
+		if children.is_empty() || is_squared_segment(children) {
 			return false;
 		}
 		if children.len() == 1 {
@@ -774,6 +826,7 @@ fn confirm_likely_units(mathml: Element<'_>) {
 		if let Some(eq_index) = children.iter().position(|c| is_equals_op(*c)) &&
 		   eq_index >= 1 &&
 		   eq_index + 1 < children.len() &&
+		   !(eq_index + 2 == children.len() && is_capital(children[eq_index + 1]) && is_letter_name(children[eq_index - 1])) &&		// A = B
 		   is_unit_product_or_quotient_children(&children[eq_index + 1..]) {
 			for child in &children[eq_index + 1..] {
 				promote_likely_leaves_in(*child);
@@ -794,6 +847,7 @@ fn confirm_likely_units(mathml: Element<'_>) {
 			let n = lhs_children.len();
 			if n >= 3 &&
 			   name(lhs_children[n - 2]) == "mo" && matches!(as_str!(as_text(lhs_children[n - 2])), "\u{2061}" | "\u{2062}") &&
+			   !is_squared_segment(&lhs_children[n - 3..]) &&		// AB², also in 2AB² = 9 cm²
 			   !is_upright_with_prime(lhs_children[n - 3]) &&		// the B in A′B = 3 cm is a point
 			   is_unit_candidate_factor(lhs_children[n - 1]) {
 				promote_likely_leaves_in(lhs_children[n - 1]);
