@@ -7,10 +7,10 @@
 # 導関数 is written どう関数 because Open JTalk reads 導 alone as シルベ (偏導関数 is read correctly).
 
 # \left. ... \right|_{x=0}: the script is on the whole expression, not on the bar. The square of it (msup) isn't a limit.
-# A letter alone can be a set that f is restricted to, or a variable that is held constant.
+# A letter alone or an interval can be a set that f is restricted to, or a variable that is held constant.
 - name: evaluated-at-right-bar-2   # audit-ignore: the same words as evaluated-at-2
   tag: indexed-by
-  match: "count(*)=2 and *[1][self::m:mrow and count(*)=2 and *[2][self::m:mo and .='|'] and not(*[1][self::m:mo])] and *[2][self::m:mn or descendant::m:mo[.='=']] and not(parent::m:power[@data-from-mathml='msup'])"
+  match: "count(*)=2 and *[1][self::m:mrow and count(*)=2 and *[2][self::m:mo and .='|'] and not(*[1][self::m:mo])] and *[2][descendant-or-self::m:mn and not(descendant-or-self::*[self::m:mi or self::m:mtext or self::m:set or contains(name(.), 'interval') or self::m:mo[contains('[]{}<>≤≥', .)]]) or descendant::m:mo[.='=']] and not(parent::m:power[@data-from-mathml='msup'])"
   replace:
   - x: "*[1]/*[1]"
   - pause: auto

@@ -125,6 +125,29 @@
   - T: "を法として"         # (en: 'modulo')
 
 # rules on scripted vertical bars ('evaluated at')
+# A letter alone or an interval can be a set (f restricted to A) or a variable that is held constant (∂f/∂x with y constant).
+# Only an evaluate that MathCAT inferred has :infix:. If the author wrote the intent evaluate, it is still 次の点で評価.
+- name: bar-with-subscript   # audit-ignore: "evaluated at" would be wrong for a restriction
+  tag: evaluate
+  match: "count(*)=2 and contains(@data-intent-property, ':infix:') and not(*[2][descendant-or-self::m:mn and not(descendant-or-self::*[self::m:mi or self::m:mtext or self::m:set or contains(name(.), 'interval') or self::m:mo[contains('[]{}<>≤≥', .)]]) or descendant::m:mo[.='=']])"
+  replace:
+  - x: "*[1]"
+  - pause: auto
+  - T: "縦線"      # phrase('vertical line')
+  - test:
+      if: "$Verbosity='Verbose'"
+      then: [T: "下付き文字"]      # phrase(x 'subscript' 2)
+      else: [T: "下付き"]      # phrase(x 'sub' 2)
+  - pause: auto
+  - x: "*[2]"
+  - test:
+      if: "not(IsNode(*[2], 'leaf'))"
+      then:
+      - test:
+          if: "$Verbosity='Verbose'"
+          then: [T: "下付き文字終了"]      # phrase('end subscript')
+          else: [T: "下付き終了"]      # phrase('end sub')
+
 - name: evaluated-at-2
   tag: evaluate
   match: "count(*)=2"
