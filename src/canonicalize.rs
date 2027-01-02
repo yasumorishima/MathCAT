@@ -425,31 +425,36 @@ fn confirm_likely_units(mathml: Element<'_>) {
 
 	/// A capital letter that isn't marked as a unit by the author.
 	fn is_capital(el: Element<'_>) -> bool {
-		let text = if name(el) == "mi" {as_text(el)} else {""};
-		return text.len() == 1 && text.starts_with(|ch: char| ch.is_ascii_uppercase()) && !has_intent(el, ":unit");
+		if name(el) != "mi" || has_intent(el, ":unit") {
+			return false;
+		}
+		let text = as_text(el);
+		return text.len() == 1 && as_str!(text).starts_with(|ch: char| ch.is_ascii_uppercase());
 	}
 
-	/// One upright capital letter by itself is more likely a name (e.g., the points in A = B) than a unit.
-	fn is_lone_letter(children: &[Element<'_>]) -> bool {
-		return children.len() == 1 && is_capital(children[0]);
-	}
-
-	/// What is before the equals sign says that a unit follows: brackets around a quantity ([F] = N), or words.
-	fn is_about_units(el: Element<'_>) -> bool {
-		return name(el) == "mtext" ||
-			(name(el) == "mrow" && mathml_element_children(el).first().is_some_and(|open| name(*open) == "mo" && as_text(*open) == "["));
+	/// One letter that is likely the name of a point or a variable: "A", "x", "A′" or "A₁", but not "Ω" or "s" if they can be units.
+	fn is_letter_name(el: Element<'_>) -> bool {
+		if name(el) == "msub" || has_prime(el) {
+			return mathml_element_children(el).first().is_some_and(|base| is_letter_name(*base));
+		}
+		return name(el) == "mi" && as_str!(as_text(el)).chars().count() == 1 && (is_capital(el) || !is_unit_candidate_factor(el));
 	}
 
 	/// Two capital letters and a square with nothing between them are the square of a length (AB²), not ampere byte².
 	/// Other exponents (N A⁻²) and units with a space between them (H\,A²) are left alone.
 	fn is_squared_segment(children: &[Element<'_>]) -> bool {
-		if children.len() != 3 || name(children[1]) != "mo" || as_text(children[1]) != "\u{2062}" || name(children[2]) != "msup" {
+		if children.len() != 3 || name(children[1]) != "mo" || as_str!(as_text(children[1])) != "\u{2062}" || name(children[2]) != "msup" {
 			return false;
 		}
 		let power = mathml_element_children(children[2]);
-		return is_capital(children[0]) && is_capital(power[0]) && name(power[1]) == "mn" && as_text(power[1]) == "2" &&
-			children[0].attribute("data-following-space-width").is_none() &&
-			children[2].attribute("data-previous-space-width").is_none() && power[0].attribute("data-previous-space-width").is_none();
+		return is_capital(children[0]) && is_capital(power[0]) && name(power[1]) == "mn" && as_str!(as_text(power[1])) == "2" &&
+			![children[0], children[1], children[2], power[0]].iter().any(|el| has_space(*el));
+
+		fn has_space(el: Element<'_>) -> bool {
+			return ["data-previous-space-width", "data-following-space-width"].iter().any(|attr| el.attribute(*attr).is_some()) ||
+				["lspace", "rspace"].iter().any(|attr| el.attribute_value(*attr)
+					.is_some_and(|width| crate::xpath_functions::em_from_value(as_str!(width)) > 0.0));
+		}
 	}
 
 	fn is_equals_op(el: Element<'_>) -> bool {
@@ -803,7 +808,7 @@ fn confirm_likely_units(mathml: Element<'_>) {
 		if let Some(eq_index) = children.iter().position(|c| is_equals_op(*c)) &&
 		   eq_index >= 1 &&
 		   eq_index + 1 < children.len() &&
-		   (!is_lone_letter(&children[eq_index + 1..]) || is_about_units(children[eq_index - 1])) &&
+		   !(eq_index + 2 == children.len() && is_capital(children[eq_index + 1]) && is_letter_name(children[eq_index - 1])) &&		// A = B
 		   is_unit_product_or_quotient_children(&children[eq_index + 1..]) {
 			for child in &children[eq_index + 1..] {
 				promote_likely_leaves_in(*child);

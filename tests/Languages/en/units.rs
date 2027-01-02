@@ -1050,5 +1050,22 @@ fn points_are_not_units() -> Result<()> {
     test("en", "SimpleSpeak", expr, "cap f is equal to newtons")?;
     let expr = r#"<math><mi mathvariant="normal">N</mi><msup><mi mathvariant="normal">A</mi><mrow><mo>-</mo><mn>2</mn></mrow></msup></math>"#;
     test("en", "SimpleSpeak", expr, "newton amps to the negative 2")?;
+    let expr = r#"<math><mi mathvariant="normal">A</mi><msup><mi mathvariant="normal">B</mi><mn>2</mn></msup><mo>=</mo><mn>9</mn><msup><mi>cm</mi><mn>2</mn></msup></math>"#;
+    test("en", "SimpleSpeak", expr, "cap eigh cap b squared, is equal to, 9 centi-metres squared")?;
+    // what has a unit before the equals sign, or a space or a dot between the letters, is still a unit
+    let expr = r#"<math><mi mathvariant="normal">N</mi><mo>·</mo><mi mathvariant="normal">m</mi><mo>=</mo><mi mathvariant="normal">J</mi></math>"#;
+    test("en", "SimpleSpeak", expr, "newton metres, is equal to joules")?;
+    let expr = r#"<math><mi mathvariant="normal">J</mi><mo>/</mo><mi mathvariant="normal">C</mi><mo>=</mo><mi mathvariant="normal">V</mi></math>"#;
+    test("en", "SimpleSpeak", expr, "joules per coulomb, is equal to volts")?;
+    let expr = r#"<math><msup><mi>dm</mi><mn>3</mn></msup><mo>=</mo><mi mathvariant="normal">L</mi></math>"#;
+    test("en", "SimpleSpeak", expr, "deci-metres cubed, is equal to litres")?;
+    let expr = r#"<math><mtext>unit of current</mtext><mo>=</mo><mi mathvariant="normal">A</mi></math>"#;
+    test("en", "SimpleSpeak", expr, "unit of current is equal to amps")?;
+    let expr = r#"<math><mi mathvariant="normal">H</mi><mspace width="0.167em"/><msup><mi mathvariant="normal">A</mi><mn>2</mn></msup></math>"#;
+    test("en", "SimpleSpeak", expr, "henry amps squared")?;
+    let expr = r#"<math><mi mathvariant="normal">H</mi><mo lspace="0.170em" rspace="0em">&#x2062;</mo><msup><mi mathvariant="normal">A</mi><mn>2</mn></msup></math>"#;
+    test("en", "SimpleSpeak", expr, "henry amps squared")?;
+    let expr = r#"<math><mi mathvariant="normal">H</mi><mo>·</mo><msup><mi mathvariant="normal">A</mi><mn>2</mn></msup></math>"#;
+    test("en", "SimpleSpeak", expr, "henry amps squared")?;
     return Ok(());
 }
