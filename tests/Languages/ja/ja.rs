@@ -3800,6 +3800,46 @@ fn vector_zero_or_with_script() -> Result<()> {
     return Ok(());
 }
 
+/// An arrow over two points with a subscript or a prime, as in A₁A₂ or A′B, is a vector as AB is; the product of A₁ with an arrow and A₂ has "times".
+#[test]
+fn vector_with_two_points() -> Result<()> {
+    let points = "<math><mover><mrow><msub><mi>A</mi><mn>1</mn></msub><msub><mi>A</mi><mn>2</mn></msub></mrow><mo>→</mo></mover></math>";
+    test_prefs("ja", "SimpleSpeak", vec![("Verbosity", "Medium")], points, "ベクトル おおもじ エー 下付き 1, おおもじ エー 下付き 2")?;
+    test_prefs("ja", "ClearSpeak", vec![("Verbosity", "Medium")], points, "ベクトル おおもじ エー 下付き 1, おおもじ エー 下付き 2")?;
+    let prime_point = "<math><mover><mrow><msup><mi>A</mi><mo>′</mo></msup><mi>B</mi></mrow><mo>→</mo></mover></math>";
+    test_prefs("ja", "SimpleSpeak", vec![("Verbosity", "Medium")], prime_point, "ベクトル おおもじ エー プライム, おおもじ b")?;
+    test_prefs("ja", "ClearSpeak", vec![("Verbosity", "Medium")], prime_point, "ベクトル おおもじ エー プライム, おおもじ b")?;
+    let origin = "<math><mover><mrow><mi>O</mi><msub><mi>P</mi><mn>1</mn></msub></mrow><mo>→</mo></mover></math>";
+    test_prefs("ja", "SimpleSpeak", vec![("Verbosity", "Medium")], origin, "ベクトル おおもじ o おおもじ p 下付き 1")?;
+    test_prefs("ja", "ClearSpeak", vec![("Verbosity", "Medium")], origin, "ベクトル おおもじ o おおもじ p 下付き 1")?;
+    let product = "<math><mover><msub><mi>A</mi><mn>1</mn></msub><mo>→</mo></mover><msub><mi>A</mi><mn>2</mn></msub></math>";
+    test_prefs("ja", "SimpleSpeak", vec![("Verbosity", "Medium")], product, "ベクトル おおもじ エー 下付き 1; 掛ける, おおもじ エー 下付き 2")?;
+    test_prefs("ja", "ClearSpeak", vec![("Verbosity", "Medium")], product, "ベクトル おおもじ エー 下付き 1; 掛ける, おおもじ エー 下付き 2")?;
+    let product_outside = "<math><msub><mover><mi>A</mi><mo>→</mo></mover><mn>1</mn></msub><mi>B</mi></math>";
+    test_prefs("ja", "SimpleSpeak", vec![("Verbosity", "Medium")], product_outside, "ベクトル おおもじ エー, 下付き 1; 掛ける おおもじ b")?;
+    test_prefs("ja", "ClearSpeak", vec![("Verbosity", "Medium")], product_outside, "ベクトル おおもじ エー, 下付き 1; 掛ける おおもじ b")?;
+    // Other products and other expressions under an arrow don't change.
+    let integral = "<math><mo>∫</mo><mover><msub><mi>F</mi><mn>1</mn></msub><mo>→</mo></mover><mi>d</mi><mi>t</mi></math>";
+    test_prefs("ja", "SimpleSpeak", vec![("Verbosity", "Medium")], integral, "インテグラル オブ ベクトル おおもじ f 下付き 1; d t")?;
+    test_prefs("ja", "ClearSpeak", vec![("Verbosity", "Medium")], integral, "インテグラル オブ ベクトル おおもじ f 下付き 1; d t")?;
+    let vector_times_vector = "<math><mover><msub><mi>A</mi><mn>1</mn></msub><mo>→</mo></mover><mover><msub><mi>A</mi><mn>2</mn></msub><mo>→</mo></mover></math>";
+    test_prefs("ja", "SimpleSpeak", vec![("Verbosity", "Medium")], vector_times_vector, "ベクトル おおもじ エー 下付き 1; ベクトル おおもじ エー 下付き 2")?;
+    test_prefs("ja", "ClearSpeak", vec![("Verbosity", "Medium")], vector_times_vector, "ベクトル おおもじ エー 下付き 1; ベクトル おおもじ エー 下付き 2")?;
+    let small = "<math><mover><mrow><msub><mi>a</mi><mn>1</mn></msub><mi>b</mi></mrow><mo>→</mo></mover></math>";
+    test_prefs("ja", "SimpleSpeak", vec![("Verbosity", "Medium")], small, "式 エー 下付き 1; b 上に 右向き矢印 付き")?;
+    test_prefs("ja", "ClearSpeak", vec![("Verbosity", "Medium")], small, "式 エー 下付き 1; b 上に 右向き矢印 付き")?;
+    let three = "<math><mover><mrow><msub><mi>A</mi><mn>1</mn></msub><msub><mi>A</mi><mn>2</mn></msub><msub><mi>A</mi><mn>3</mn></msub></mrow><mo>→</mo></mover></math>";
+    test_prefs("ja", "SimpleSpeak", vec![("Verbosity", "Medium")], three, "式 おおもじ エー 下付き 1; おおもじ エー 下付き 2; おおもじ エー 下付き 3, 上に 右向き矢印 付き")?;
+    test_prefs("ja", "ClearSpeak", vec![("Verbosity", "Medium")], three, "式 おおもじ エー 下付き 1; おおもじ エー 下付き 2; おおもじ エー 下付き 3, 上に 右向き矢印 付き")?;
+    let long_arrow = "<math><mover><mrow><msub><mi>A</mi><mn>1</mn></msub><msub><mi>A</mi><mn>2</mn></msub></mrow><mo>⟶</mo></mover></math>";
+    test_prefs("ja", "SimpleSpeak", vec![("Verbosity", "Medium")], long_arrow, "式 おおもじ エー 下付き 1; おおもじ エー 下付き 2, 上に 長い右向き矢印 付き")?;
+    test_prefs("ja", "ClearSpeak", vec![("Verbosity", "Medium")], long_arrow, "式 おおもじ エー 下付き 1; おおもじ エー 下付き 2, 上に 長い右向き矢印 付き")?;
+    let literal = "<math><mover intent=':literal'><mrow><msub><mi>A</mi><mn>1</mn></msub><msub><mi>A</mi><mn>2</mn></msub></mrow><mo>→</mo></mover></math>";
+    test_prefs("ja", "SimpleSpeak", vec![("Verbosity", "Medium")], literal, "式 おおもじ エー 下付き 1, おおもじ エー 下付き 2 上に 右向き矢印 付き")?;
+    test_prefs("ja", "ClearSpeak", vec![("Verbosity", "Medium")], literal, "式 おおもじ エー 下付き 1, おおもじ エー 下付き 2 上に 右向き矢印 付き")?;
+    return Ok(());
+}
+
 /// Purpose: a menclose with only a line on the top and/or bottom is spoken like a bar over and/or under its contents.
 #[test]
 fn menclose_top_and_bottom_lines() -> Result<()> {

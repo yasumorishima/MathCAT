@@ -91,6 +91,45 @@
   - T: "ベクトル"      # phrase(the 'vector' v)
   - x: "*[1]"
 
+# Two points with a subscript or a prime, as in A₁A₂ or A′B, are a vector like AB.
+- name: vector-with-two-points   # audit-ignore: in Japan, this is how a vector is written
+  tag: mover
+  match:
+  - "not(ancestor-or-self::*[contains(@data-intent-property, ':literal:')]) and *[2][.='→' or .='⇀' or .='⃗'] and"
+  - "*[1][self::m:mrow and count(*)=3 and *[2][.='\u2062'] and *[1][self::m:mi[contains('ABCDEFGHIJKLMNOPQRSTUVWXYZ', .)] or *[1][self::m:mi and contains('ABCDEFGHIJKLMNOPQRSTUVWXYZ', .)] and"
+  - "  (self::m:indexed-by and count(*)=2 or self::m:msub or self::m:msup[not(translate(*[2], '′″‴', ''))] or self::m:skip-super)] and"
+  - "  *[3][self::m:mi[contains('ABCDEFGHIJKLMNOPQRSTUVWXYZ', .)] or *[1][self::m:mi and contains('ABCDEFGHIJKLMNOPQRSTUVWXYZ', .)] and"
+  - "  (self::m:indexed-by and count(*)=2 or self::m:msub or self::m:msup[not(translate(*[2], '′″‴', ''))] or self::m:skip-super)]]"
+  replace:
+  - T: "ベクトル"      # phrase(the 'vector' v)
+  - x: "*[1]/*[1]"
+  - x: "*[1]/*[3]"
+
+# The vector A₁ times A₂ would have the same words as the vector A₁A₂.
+- name: times-after-vector-with-script   # audit-ignore: tells the vector A₁ times A₂ from the vector A₁A₂
+  tag: mo
+  match:
+  - ".='\u2062' and not(ancestor-or-self::*[contains(@data-intent-property, ':literal:')]) and"
+  - "preceding-sibling::*[1]/descendant-or-self::*[self::* and not(ancestor-or-self::m:mover/ancestor::m:mover)][(self::m:mover[*[2][.='→' or .='⇀' or .='⃗'] and *[1][*[1][self::m:mi and (contains('ABCDEFGHIJKLMNOPQRSTUVWXYZ', .) or $Impairment='LearningDisability' and contains('abcdefghijklmnopqrstuvwxyz', .))] and"
+  - "  (self::m:indexed-by and count(*)=2 or self::m:msub or self::m:msup[not(translate(*[2], '′″‴', ''))] or self::m:skip-super)]] or"
+  - "  (self::m:indexed-by and count(*)=2 or self::m:msub or self::m:msup[not(translate(*[2], '′″‴', ''))] or self::m:skip-super) and *[1][self::m:vector and count(*)=1 and *[1][self::m:mi and (contains('ABCDEFGHIJKLMNOPQRSTUVWXYZ', .) or $Impairment='LearningDisability' and contains('abcdefghijklmnopqrstuvwxyz', .))]])][not(following::*[not(*)][1][.!='\u2062'])] and"
+  - "following-sibling::*[1]/descendant-or-self::*[not(*) and not(contains('([', .))][1][self::m:mi and not(ancestor::m:vector or ancestor::m:ray or ancestor::m:mover) and (contains('ABCDEFGHIJKLMNOPQRSTUVWXYZ', .) or $Impairment='LearningDisability' and contains('abcdefghijklmnopqrstuvwxyz', .)) and"
+  - "  not(.='d' and following::*[not(*)][1][.='\u2062'] and"   # the d of ∫ F dt
+  - "    ancestor-or-self::*/preceding-sibling::*[self::m:definite-integral or not(self::m:mrow) and (self::m:mo | *[1][self::m:mo])[contains('∫∬∭∮∯∰∱∲∳⨋⨌⨍⨎⨏⨐⨑⨒⨓⨔⨕⨖⨗⨘⨙⨚⨛⨜', .)]])]"
+  replace:
+  - T: "掛ける"
+
+- name: of-after-vector-with-script   # audit-ignore: tells the vector A₁ before (A₂) from the vector A₁A₂
+  tag: mo
+  match:
+  - ".='\u2061' and $Verbosity='Terse' and"
+  - "preceding-sibling::*[1][(self::m:mover[*[2][.='→' or .='⇀' or .='⃗'] and *[1][*[1][self::m:mi and (contains('ABCDEFGHIJKLMNOPQRSTUVWXYZ', .) or $Impairment='LearningDisability' and contains('abcdefghijklmnopqrstuvwxyz', .))] and"
+  - "  (self::m:indexed-by and count(*)=2 or self::m:msub or self::m:msup[not(translate(*[2], '′″‴', ''))] or self::m:skip-super)]] or"
+  - "  (self::m:indexed-by and count(*)=2 or self::m:msub or self::m:msup[not(translate(*[2], '′″‴', ''))] or self::m:skip-super) and *[1][self::m:vector and count(*)=1 and *[1][self::m:mi and (contains('ABCDEFGHIJKLMNOPQRSTUVWXYZ', .) or $Impairment='LearningDisability' and contains('abcdefghijklmnopqrstuvwxyz', .))]])] and"
+  - "following-sibling::*[1]/descendant-or-self::*[not(*) and not(contains('([', .))][1][self::m:mi and not(ancestor::m:vector or ancestor::m:ray or ancestor::m:mover) and (contains('ABCDEFGHIJKLMNOPQRSTUVWXYZ', .) or $Impairment='LearningDisability' and contains('abcdefghijklmnopqrstuvwxyz', .))]"
+  replace:
+  - T: "オブ"
+
 - name: measure-of-angle
   tag: measure-of-angle
   match: "count(*)=3"
