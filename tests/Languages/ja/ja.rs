@@ -1171,6 +1171,22 @@ fn double_arrow_reads_naraba() -> Result<()> {
     return Ok(());
 }
 
+/// A symbol of two letters such as AC after the vector A: without "times", it would sound like an arrow over A and AC.
+#[test]
+fn two_letter_symbol_after_arrow() -> Result<()> {
+    let times_two_letters = "<math><mover><mi>A</mi><mo>→</mo></mover><mi>AC</mi></math>";
+    test_prefs("ja", "SimpleSpeak", vec![("Verbosity", "Medium")], times_two_letters, "ベクトル おおもじ エー; 掛ける AC")?;
+    test_prefs("ja", "ClearSpeak", vec![("Verbosity", "Medium")], times_two_letters, "ベクトル おおもじ エー; 掛ける AC")?;
+    // These don't change.
+    let vector_with_two_letters = "<math><mover><mrow><mi>A</mi><mi>AC</mi></mrow><mo>→</mo></mover></math>";
+    test_prefs("ja", "SimpleSpeak", vec![("Verbosity", "Medium")], vector_with_two_letters, "ベクトル おおもじ エー AC")?;
+    test_prefs("ja", "ClearSpeak", vec![("Verbosity", "Medium")], vector_with_two_letters, "ベクトル おおもじ エー AC")?;
+    let sine = "<math><mover><mi>A</mi><mo>→</mo></mover><mi>sin</mi><mi>x</mi></math>";
+    test_prefs("ja", "SimpleSpeak", vec![("Verbosity", "Medium")], sine, "ベクトル おおもじ エー; サイン x")?;
+    test_prefs("ja", "ClearSpeak", vec![("Verbosity", "Medium")], sine, "ベクトル おおもじ エー; サイン x")?;
+    return Ok(());
+}
+
 /// An arrow over two capital letters is the vector AB in Japan. It is 半直線 (ray) only when the author wrote that intent.
 /// The vector A times B, and the vector A before (B), don't have the same words as the vector AB.
 #[test]
