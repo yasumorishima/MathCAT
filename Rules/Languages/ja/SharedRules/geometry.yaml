@@ -45,6 +45,17 @@
   - x: "*[1]"
   - x: "*[2]"
 
+# The zero vector, and one letter with a subscript or a prime, are vectors like one letter alone.
+- name: vector-with-zero-or-script   # audit-ignore: Intent/general.yaml infers a vector only for one letter
+  tag: mover
+  match:
+  - "not(ancestor-or-self::*[contains(@data-intent-property, ':literal:')]) and *[2][.='→' or .='⇀' or .='⃗'] and"
+  - "*[1][self::m:mn[.='0'] or *[1][self::m:mi and string-length(.)=1] and"
+  - "  (self::m:indexed-by and count(*)=2 or self::m:msub or (self::m:msup or self::m:skip-super) and not(translate(*[last()], '′″‴⁗', '')))]"
+  replace:
+  - T: "ベクトル"      # phrase(the 'vector' v)
+  - x: "*[1]"
+
 - name: measure-of-angle
   tag: measure-of-angle
   match: "count(*)=3"
