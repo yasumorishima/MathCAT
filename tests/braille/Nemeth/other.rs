@@ -424,3 +424,11 @@ fn single_fence_with_intent_in_list() -> Result<()> {
     test_braille("Nemeth", expr, "⠷⠳⠠⠀⠭⠾")?;
     return Ok(());
 }
+
+/// A letter with a prime isn't a unit, so it doesn't get the English letter indicator.
+#[test]
+fn upright_letter_with_prime() -> Result<()> {
+    let expr = r#"<math><msup><mi mathvariant="normal">A</mi><mo>′</mo></msup><mi mathvariant="normal">B</mi></math>"#;
+    test_braille("Nemeth", expr, "⠠⠁⠄⠠⠃")?;
+    return Ok(());
+}

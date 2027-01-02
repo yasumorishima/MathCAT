@@ -404,6 +404,25 @@ fn confirm_likely_units(mathml: Element<'_>) {
 		return name(el) == "mo" && UNIT_JOIN_OPS.contains(&as_str!(as_text(el)));
 	}
 
+	/// True if `el` has a prime as a superscript (maybe with a power after it, as in `A'^2`).
+	/// Units don't have primes, so the A in A′ is a name (e.g., a point).
+	fn has_prime(el: Element<'_>) -> bool {
+		if !matches!(as_str!(name(el)), "msup" | "msubsup") {
+			return false;
+		}
+		let mut script = mathml_element_children(el).last().copied();
+		while let Some(child) = script && !is_leaf(child) {
+			script = mathml_element_children(child).first().copied();
+		}
+		return script.is_some_and(|leaf| !as_text(leaf).is_empty() && as_text(leaf).chars().all(|ch| "'′″‴⁗".contains(ch)));
+	}
+
+	/// True if `el` is an upright letter with a prime (e.g., the point A′, but not the variable in "x′ m").
+	fn is_upright_with_prime(el: Element<'_>) -> bool {
+		return has_prime(el) &&
+			mathml_element_children(el).first().is_some_and(|base| base.attribute_value("mathvariant").as_deref() == Some("normal"));
+	}
+
 	fn is_equals_op(el: Element<'_>) -> bool {
 		return name(el) == "mo" && as_str!(as_text(el)) == "=";
 	}
@@ -415,6 +434,9 @@ fn confirm_likely_units(mathml: Element<'_>) {
 			"mi" | "mtext" => return is_confirmed_or_likely_unit_leaf(el),
 			"msup" | "msubsup" => {
 				let children = mathml_element_children(el);
+				if has_prime(el) {
+					return false;
+				}
 				return children.first().is_some_and(|base| is_unit_candidate_factor(*base));
 			},
 			"mfrac" => {
@@ -772,6 +794,7 @@ fn confirm_likely_units(mathml: Element<'_>) {
 			let n = lhs_children.len();
 			if n >= 3 &&
 			   name(lhs_children[n - 2]) == "mo" && matches!(as_str!(as_text(lhs_children[n - 2])), "\u{2061}" | "\u{2062}") &&
+			   !is_upright_with_prime(lhs_children[n - 3]) &&		// the B in A′B = 3 cm is a point
 			   is_unit_candidate_factor(lhs_children[n - 1]) {
 				promote_likely_leaves_in(lhs_children[n - 1]);
 			}
