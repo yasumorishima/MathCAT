@@ -3763,6 +3763,43 @@ fn plain_function_names() -> Result<()> {
     return Ok(());
 }
 
+/// The zero vector, and a letter with a subscript or a prime under the arrow, are read as vectors, as one letter alone is.
+#[test]
+fn vector_zero_or_with_script() -> Result<()> {
+    let zero = "<math><mover><mn>0</mn><mo>→</mo></mover></math>";
+    test_prefs("ja", "SimpleSpeak", vec![("Verbosity", "Medium")], zero, "ベクトル 0")?;
+    test_prefs("ja", "ClearSpeak", vec![("Verbosity", "Medium")], zero, "ベクトル 0")?;
+    let subscript = "<math><mover><msub><mi>e</mi><mn>1</mn></msub><mo>→</mo></mover></math>";
+    test_prefs("ja", "SimpleSpeak", vec![("Verbosity", "Medium")], subscript, "ベクトル e 下付き 1")?;
+    test_prefs("ja", "ClearSpeak", vec![("Verbosity", "Medium")], subscript, "ベクトル e 下付き 1")?;
+    let prime = "<math><mover><msup><mi>a</mi><mo>′</mo></msup><mo>→</mo></mover></math>";
+    test_prefs("ja", "SimpleSpeak", vec![("Verbosity", "Medium")], prime, "ベクトル エー プライム")?;
+    test_prefs("ja", "ClearSpeak", vec![("Verbosity", "Medium")], prime, "ベクトル エー プライム")?;
+    let harpoon = "<math><mover><msub><mi>e</mi><mn>1</mn></msub><mo>⇀</mo></mover></math>";
+    test_prefs("ja", "SimpleSpeak", vec![("Verbosity", "Medium")], harpoon, "ベクトル e 下付き 1")?;
+    test_prefs("ja", "ClearSpeak", vec![("Verbosity", "Medium")], harpoon, "ベクトル e 下付き 1")?;
+    let equation = "<math><mover><mi>a</mi><mo>→</mo></mover><mo>=</mo><mover><mn>0</mn><mo>→</mo></mover></math>";
+    test_prefs("ja", "SimpleSpeak", vec![("Verbosity", "Medium")], equation, "ベクトル エー; イコール ベクトル 0")?;
+    test_prefs("ja", "ClearSpeak", vec![("Verbosity", "Medium")], equation, "ベクトル エー; イコール ベクトル 0")?;
+    // Other expressions and other arrows aren't vectors, and :literal is read as it is written.
+    let left_arrow = "<math><mover><mn>0</mn><mo>←</mo></mover></math>";
+    test_prefs("ja", "SimpleSpeak", vec![("Verbosity", "Medium")], left_arrow, "0 上に 左向き矢印 付き")?;
+    test_prefs("ja", "ClearSpeak", vec![("Verbosity", "Medium")], left_arrow, "0 上に 左向き矢印 付き")?;
+    let square = "<math><mover><msup><mi>a</mi><mn>2</mn></msup><mo>→</mo></mover></math>";
+    test_prefs("ja", "SimpleSpeak", vec![("Verbosity", "Medium")], square, "式 エー の 2 乗 上に 右向き矢印 付き")?;
+    test_prefs("ja", "ClearSpeak", vec![("Verbosity", "Medium")], square, "式 エー の 2 乗 上に 右向き矢印 付き")?;
+    let sum = "<math><mover><mrow><mi>a</mi><mo>+</mo><mi>b</mi></mrow><mo>→</mo></mover></math>";
+    test_prefs("ja", "SimpleSpeak", vec![("Verbosity", "Medium")], sum, "式 エー プラス b 上に 右向き矢印 付き")?;
+    test_prefs("ja", "ClearSpeak", vec![("Verbosity", "Medium")], sum, "式 エー プラス b 上に 右向き矢印 付き")?;
+    let literal_0 = "<math><mover intent=':literal'><mn>0</mn><mo>→</mo></mover></math>";
+    test_prefs("ja", "SimpleSpeak", vec![("Verbosity", "Medium")], literal_0, "0 上に 右向き矢印 付き")?;
+    test_prefs("ja", "ClearSpeak", vec![("Verbosity", "Medium")], literal_0, "0 上に 右向き矢印 付き")?;
+    let literal_e1 = "<math><mover intent=':literal'><msub><mi>e</mi><mn>1</mn></msub><mo>→</mo></mover></math>";
+    test_prefs("ja", "SimpleSpeak", vec![("Verbosity", "Medium")], literal_e1, "式 e 下付き 1 上に 右向き矢印 付き")?;
+    test_prefs("ja", "ClearSpeak", vec![("Verbosity", "Medium")], literal_e1, "式 e 下付き 1 上に 右向き矢印 付き")?;
+    return Ok(());
+}
+
 /// Purpose: a menclose with only a line on the top and/or bottom is spoken like a bar over and/or under its contents.
 #[test]
 fn menclose_top_and_bottom_lines() -> Result<()> {
