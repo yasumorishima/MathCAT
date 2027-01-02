@@ -1017,3 +1017,14 @@ fn kilowatt_hours() -> Result<()> {
     test("en", "SimpleSpeak", expr, "1 kilowatt hour, comma; 2 kilowatt hours, comma; 5 kilowatt hours")?;
     return Ok(());
 }
+
+#[test]
+fn letter_with_prime_is_not_a_unit() -> Result<()> {
+    // upright letters are often the names of points
+    let expr = r#"<math><msup><mi mathvariant="normal">A</mi><mo>′</mo></msup><mi mathvariant="normal">B</mi></math>"#;
+    test("en", "SimpleSpeak", expr, "cap eigh prime; cap b")?;
+    // the same letter after a number is still a unit
+    let expr = r#"<math><mn>3</mn><mi mathvariant="normal">A</mi></math>"#;
+    test("en", "SimpleSpeak", expr, "3 amps")?;
+    return Ok(());
+}

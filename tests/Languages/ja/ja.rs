@@ -3764,3 +3764,11 @@ fn leibniz_derivative_verbosity() -> Result<()> {
     test_prefs("ja", "SimpleSpeak", vec![("Verbosity", "Verbose")], partial_second, "y の x に関する 2 階 偏導関数")?;
     return Ok(());
 }
+
+#[test]
+fn upright_points_with_prime() -> Result<()> {
+    // the points A′ and B, not amperes and bytes
+    let expr = r#"<math><msup><mi mathvariant="normal">A</mi><mo>′</mo></msup><mi mathvariant="normal">B</mi></math>"#;
+    test("ja", "SimpleSpeak", expr, "おおもじ エー プライム; おおもじ b")?;
+    return Ok(());
+}

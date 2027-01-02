@@ -415,6 +415,10 @@ fn confirm_likely_units(mathml: Element<'_>) {
 			"mi" | "mtext" => return is_confirmed_or_likely_unit_leaf(el),
 			"msup" | "msubsup" => {
 				let children = mathml_element_children(el);
+				// Units don't have primes, so the A in A′ is a name (e.g., a point)
+				if children.last().is_some_and(|script| is_leaf(*script) && !as_text(*script).is_empty() && as_text(*script).chars().all(|ch| "'′″‴⁗".contains(ch))) {
+					return false;
+				}
 				return children.first().is_some_and(|base| is_unit_candidate_factor(*base));
 			},
 			"mfrac" => {
