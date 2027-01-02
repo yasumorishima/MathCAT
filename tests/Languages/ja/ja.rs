@@ -3751,6 +3751,20 @@ fn leibniz_derivatives() -> Result<()> {
     return Ok(());
 }
 
+/// The words for derivatives depend on the verbosity.
+#[test]
+fn leibniz_derivative_verbosity() -> Result<()> {
+    let second = "<math><mfrac><msup><mi>d</mi><mn>2</mn></msup><mrow><mi>d</mi><msup><mi>x</mi><mn>2</mn></msup></mrow></mfrac><mi>y</mi></math>";
+    test_prefs("ja", "SimpleSpeak", vec![("Verbosity", "Verbose")], second, "y の x に関する 2 階 どう関数")?;
+    let nth = "<math><mfrac><msup><mi>d</mi><mi>n</mi></msup><mrow><mi>d</mi><msup><mi>x</mi><mi>n</mi></msup></mrow></mfrac><mi>y</mi></math>";
+    test_prefs("ja", "SimpleSpeak", vec![("Verbosity", "Verbose")], nth, "y の x に関する n 階 どう関数")?;
+    let partial_first = "<math><mfrac><mo>∂</mo><mrow><mo>∂</mo><mi>x</mi></mrow></mfrac><mi>y</mi></math>";
+    test_prefs("ja", "SimpleSpeak", vec![("Verbosity", "Verbose")], partial_first, "y の x に関する 1 階 偏導関数")?;
+    let partial_second = "<math><mfrac><mrow><msup><mo>∂</mo><mn>2</mn></msup><mi>y</mi></mrow><mrow><mo>∂</mo><msup><mi>x</mi><mn>2</mn></msup></mrow></mfrac></math>";
+    test_prefs("ja", "SimpleSpeak", vec![("Verbosity", "Verbose")], partial_second, "y の x に関する 2 階 偏導関数")?;
+    return Ok(());
+}
+
 /// The script of an "evaluated at" bar is on the bar alone (bar) or on the whole expression, as for \left. \right|. Both are read the same way.
 #[test]
 fn evaluated_at_right_bar() -> Result<()> {
@@ -3780,19 +3794,5 @@ fn evaluated_at_right_bar() -> Result<()> {
     let bra = "<math><msub><mrow><mo>⟨</mo><mi>ψ</mi><mo>|</mo></mrow><mn>0</mn></msub></math>";
     test_prefs("ja", "SimpleSpeak", vec![("Verbosity", "Medium")], bra, "山カッコ プサイ 縦線 下付き 0")?;
     test_prefs("ja", "ClearSpeak", vec![("Verbosity", "Medium")], bra, "山カッコ プサイ 縦線 下付き 0")?;
-    return Ok(());
-}
-
-/// The words for derivatives depend on the verbosity.
-#[test]
-fn leibniz_derivative_verbosity() -> Result<()> {
-    let second = "<math><mfrac><msup><mi>d</mi><mn>2</mn></msup><mrow><mi>d</mi><msup><mi>x</mi><mn>2</mn></msup></mrow></mfrac><mi>y</mi></math>";
-    test_prefs("ja", "SimpleSpeak", vec![("Verbosity", "Verbose")], second, "y の x に関する 2 階 どう関数")?;
-    let nth = "<math><mfrac><msup><mi>d</mi><mi>n</mi></msup><mrow><mi>d</mi><msup><mi>x</mi><mi>n</mi></msup></mrow></mfrac><mi>y</mi></math>";
-    test_prefs("ja", "SimpleSpeak", vec![("Verbosity", "Verbose")], nth, "y の x に関する n 階 どう関数")?;
-    let partial_first = "<math><mfrac><mo>∂</mo><mrow><mo>∂</mo><mi>x</mi></mrow></mfrac><mi>y</mi></math>";
-    test_prefs("ja", "SimpleSpeak", vec![("Verbosity", "Verbose")], partial_first, "y の x に関する 1 階 偏導関数")?;
-    let partial_second = "<math><mfrac><mrow><msup><mo>∂</mo><mn>2</mn></msup><mi>y</mi></mrow><mrow><mo>∂</mo><msup><mi>x</mi><mn>2</mn></msup></mrow></mfrac></math>";
-    test_prefs("ja", "SimpleSpeak", vec![("Verbosity", "Verbose")], partial_second, "y の x に関する 2 階 偏導関数")?;
     return Ok(());
 }
