@@ -86,7 +86,7 @@
   match:
   - "not(ancestor-or-self::*[contains(@data-intent-property, ':literal:')]) and *[2][.='→' or .='⇀' or .='⃗'] and"
   - "*[1][self::m:mn[.='0'] or *[1][self::m:mi and string-length(.)=1] and"
-  - "  (self::m:indexed-by and count(*)=2 or self::m:msub or self::m:msup[not(translate(*[2], '′″‴', ''))] or self::m:skip-super)]"
+  - "  (self::m:indexed-by and count(*)=2 or self::m:msub or (self::m:msup or self::m:skip-super) and not(translate(*[last()], '′″‴⁗', '')))]"
   replace:
   - T: "ベクトル"      # phrase(the 'vector' v)
   - x: "*[1]"
@@ -97,9 +97,9 @@
   match:
   - "not(ancestor-or-self::*[contains(@data-intent-property, ':literal:')]) and *[2][.='→' or .='⇀' or .='⃗'] and"
   - "*[1][self::m:mrow and count(*)=3 and *[2][.='\u2062'] and *[1][self::m:mi[contains('ABCDEFGHIJKLMNOPQRSTUVWXYZ', .)] or *[1][self::m:mi and contains('ABCDEFGHIJKLMNOPQRSTUVWXYZ', .)] and"
-  - "  (self::m:indexed-by and count(*)=2 or self::m:msub or self::m:msup[not(translate(*[2], '′″‴', ''))] or self::m:skip-super)] and"
+  - "  (self::m:indexed-by and count(*)=2 or self::m:msub or (self::m:msup or self::m:skip-super) and not(translate(*[last()], '′″‴⁗', '')))] and"
   - "  *[3][self::m:mi[contains('ABCDEFGHIJKLMNOPQRSTUVWXYZ', .)] or *[1][self::m:mi and contains('ABCDEFGHIJKLMNOPQRSTUVWXYZ', .)] and"
-  - "  (self::m:indexed-by and count(*)=2 or self::m:msub or self::m:msup[not(translate(*[2], '′″‴', ''))] or self::m:skip-super)]]"
+  - "  (self::m:indexed-by and count(*)=2 or self::m:msub or (self::m:msup or self::m:skip-super) and not(translate(*[last()], '′″‴⁗', '')))]]"
   replace:
   - T: "ベクトル"      # phrase(the 'vector' v)
   - x: "*[1]/*[1]"
@@ -111,8 +111,8 @@
   match:
   - ".='\u2062' and not(ancestor-or-self::*[contains(@data-intent-property, ':literal:')]) and"
   - "preceding-sibling::*[1]/descendant-or-self::*[self::* and not(ancestor-or-self::m:mover/ancestor::m:mover)][(self::m:mover[*[2][.='→' or .='⇀' or .='⃗'] and *[1][*[1][self::m:mi and (contains('ABCDEFGHIJKLMNOPQRSTUVWXYZ', substring(., 1, 1)) or $Impairment='LearningDisability' and contains('abcdefghijklmnopqrstuvwxyz', .))] and"
-  - "  (self::m:indexed-by and count(*)=2 or self::m:msub or self::m:msup[not(translate(*[2], '′″‴', ''))] or self::m:skip-super)]] or"
-  - "  (self::m:indexed-by and count(*)=2 or self::m:msub or self::m:msup[not(translate(*[2], '′″‴', ''))] or self::m:skip-super) and *[1][self::m:vector and count(*)=1 and *[1][self::m:mi and (contains('ABCDEFGHIJKLMNOPQRSTUVWXYZ', substring(., 1, 1)) or $Impairment='LearningDisability' and contains('abcdefghijklmnopqrstuvwxyz', .))]])][not(following::*[not(*)][1][.!='\u2062'])] and"
+  - "  (self::m:indexed-by and count(*)=2 or self::m:msub or (self::m:msup or self::m:skip-super) and not(translate(*[last()], '′″‴⁗', '')))]] or"
+  - "  (self::m:indexed-by and count(*)=2 or self::m:msub or (self::m:msup or self::m:skip-super) and not(translate(*[last()], '′″‴⁗', ''))) and *[1][self::m:vector and count(*)=1 and *[1][self::m:mi and (contains('ABCDEFGHIJKLMNOPQRSTUVWXYZ', substring(., 1, 1)) or $Impairment='LearningDisability' and contains('abcdefghijklmnopqrstuvwxyz', .))]])][not(following::*[not(*)][1][.!='\u2062'])] and"
   - "following-sibling::*[1]/descendant-or-self::*[not(*) and not(contains('([', .))][1][self::m:mi and not(ancestor::m:vector or ancestor::m:ray or ancestor::m:mover) and (contains('ABCDEFGHIJKLMNOPQRSTUVWXYZ', substring(., 1, 1)) or $Impairment='LearningDisability' and contains('abcdefghijklmnopqrstuvwxyz', .)) and"
   - "  not(.='d' and following::*[not(*)][1][.='\u2062'] and"   # the d of ∫ F dt
   - "    ancestor-or-self::*/preceding-sibling::*[self::m:definite-integral or not(self::m:mrow) and (self::m:mo | *[1][self::m:mo])[contains('∫∬∭∮∯∰∱∲∳⨋⨌⨍⨎⨏⨐⨑⨒⨓⨔⨕⨖⨗⨘⨙⨚⨛⨜', .)]])]"
@@ -124,8 +124,8 @@
   match:
   - ".='\u2061' and $Verbosity='Terse' and"
   - "preceding-sibling::*[1][(self::m:mover[*[2][.='→' or .='⇀' or .='⃗'] and *[1][*[1][self::m:mi and (contains('ABCDEFGHIJKLMNOPQRSTUVWXYZ', substring(., 1, 1)) or $Impairment='LearningDisability' and contains('abcdefghijklmnopqrstuvwxyz', .))] and"
-  - "  (self::m:indexed-by and count(*)=2 or self::m:msub or self::m:msup[not(translate(*[2], '′″‴', ''))] or self::m:skip-super)]] or"
-  - "  (self::m:indexed-by and count(*)=2 or self::m:msub or self::m:msup[not(translate(*[2], '′″‴', ''))] or self::m:skip-super) and *[1][self::m:vector and count(*)=1 and *[1][self::m:mi and (contains('ABCDEFGHIJKLMNOPQRSTUVWXYZ', substring(., 1, 1)) or $Impairment='LearningDisability' and contains('abcdefghijklmnopqrstuvwxyz', .))]])] and"
+  - "  (self::m:indexed-by and count(*)=2 or self::m:msub or (self::m:msup or self::m:skip-super) and not(translate(*[last()], '′″‴⁗', '')))]] or"
+  - "  (self::m:indexed-by and count(*)=2 or self::m:msub or (self::m:msup or self::m:skip-super) and not(translate(*[last()], '′″‴⁗', ''))) and *[1][self::m:vector and count(*)=1 and *[1][self::m:mi and (contains('ABCDEFGHIJKLMNOPQRSTUVWXYZ', substring(., 1, 1)) or $Impairment='LearningDisability' and contains('abcdefghijklmnopqrstuvwxyz', .))]])] and"
   - "following-sibling::*[1]/descendant-or-self::*[not(*) and not(contains('([', .))][1][self::m:mi and not(ancestor::m:vector or ancestor::m:ray or ancestor::m:mover) and (contains('ABCDEFGHIJKLMNOPQRSTUVWXYZ', substring(., 1, 1)) or $Impairment='LearningDisability' and contains('abcdefghijklmnopqrstuvwxyz', .))]"
   replace:
   - T: "オブ"
