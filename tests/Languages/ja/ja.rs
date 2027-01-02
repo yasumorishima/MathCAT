@@ -1171,6 +1171,69 @@ fn double_arrow_reads_naraba() -> Result<()> {
     return Ok(());
 }
 
+/// A symbol of two letters such as AC after the vector A: without "times", it would sound like an arrow over A and AC.
+#[test]
+fn two_letter_symbol_after_arrow() -> Result<()> {
+    let times_two_letters = "<math><mover><mi>A</mi><mo>→</mo></mover><mi>AC</mi></math>";
+    test_prefs("ja", "SimpleSpeak", vec![("Verbosity", "Medium")], times_two_letters, "ベクトル おおもじ エー; 掛ける AC")?;
+    test_prefs("ja", "ClearSpeak", vec![("Verbosity", "Medium")], times_two_letters, "ベクトル おおもじ エー; 掛ける AC")?;
+    // These don't change.
+    let vector_with_two_letters = "<math><mover><mrow><mi>A</mi><mi>AC</mi></mrow><mo>→</mo></mover></math>";
+    test_prefs("ja", "SimpleSpeak", vec![("Verbosity", "Medium")], vector_with_two_letters, "ベクトル おおもじ エー AC")?;
+    test_prefs("ja", "ClearSpeak", vec![("Verbosity", "Medium")], vector_with_two_letters, "ベクトル おおもじ エー AC")?;
+    let sine = "<math><mover><mi>A</mi><mo>→</mo></mover><mi>sin</mi><mi>x</mi></math>";
+    test_prefs("ja", "SimpleSpeak", vec![("Verbosity", "Medium")], sine, "ベクトル おおもじ エー; サイン x")?;
+    test_prefs("ja", "ClearSpeak", vec![("Verbosity", "Medium")], sine, "ベクトル おおもじ エー; サイン x")?;
+    return Ok(());
+}
+
+/// An arrow over two capital letters is the vector AB in Japan. It is 半直線 (ray) only when the author wrote that intent.
+/// The vector A times B, and the vector A before (B), don't have the same words as the vector AB.
+#[test]
+fn arrow_over_two_letters_is_a_vector() -> Result<()> {
+    let ab = "<mover><mrow><mi>A</mi><mi>B</mi></mrow><mo>→</mo></mover>";
+    let a = "<mover><mi>A</mi><mo>→</mo></mover>";
+    let args = "<mrow><mi arg='x'>A</mi><mi arg='y'>B</mi></mrow><mo>→</mo>";
+    for style in ["SimpleSpeak", "ClearSpeak"] {
+        for (expr, spoken) in [
+            (ab.to_string(), "ベクトル おおもじ エー おおもじ b"),
+            (format!("<mover intent='ray($x,$y)'>{args}</mover>"), "半直線 おおもじ エー おおもじ b"),
+            (format!("<mrow intent='ray($x,$y)'><mover>{args}</mover></mrow>"), "半直線 おおもじ エー おおもじ b"),
+            (ab.replace("<mover>", "<mover intent='ray(A,B)'>"), "半直線 おおもじ エー おおもじ b"),
+            (ab.replace("<mover>", "<mover intent='ray($x,$y)'>").replace("<mi>A", "<mi arg='x' intent='point(A)'>A").replace("<mi>B", "<mi arg='y' intent='point(B)'>B"), "半直線 点 おおもじ エー 点 おおもじ b"),
+            (format!("{a}<mi>B</mi>"), "ベクトル おおもじ エー; 掛ける おおもじ b"),
+            (format!("<mo>-</mo>{a}<mi>B</mi>"), "マイナス ベクトル おおもじ エー; 掛ける おおもじ b"),
+            (format!("<mo>+</mo>{a}<mi>B</mi>"), "プラス ベクトル おおもじ エー; 掛ける おおもじ b"),
+            (format!("{a}<mi>b</mi>"), "ベクトル おおもじ エー; b"),
+            (format!("{a}<mover><mi>B</mi><mo>→</mo></mover>"), "ベクトル おおもじ エー; ベクトル おおもじ b"),
+            (format!("{a}<msup><mover><mi>B</mi><mo>→</mo></mover><mn>2</mn></msup>"), "ベクトル おおもじ エー; ベクトル おおもじ b, の 2 乗"),
+        ] {
+            test("ja", style, &format!("<math>{expr}</math>"), spoken)?;
+        }
+        let expr = format!("<math>{ab}</math>");
+        test_prefs("ja", style, vec![("Verbosity", "Verbose")], &expr, "ベクトル おおもじ エー おおもじ b")?;
+        let expr = format!("<math>{a}<mo>(</mo><mi>B</mi><mo>)</mo></math>");
+        test_prefs("ja", style, vec![("Verbosity", "Terse")], &expr, "ベクトル おおもじ エー; オブ おおもじ b")?;
+        let expr = format!("<math>{a}<mi>b</mi></math>");
+        test_prefs("ja", style, vec![("Verbosity", "Medium"), ("Impairment", "LearningDisability")], &expr, "ベクトル エー; 掛ける b")?;
+        let expr = format!("<math>{a}<mi>d</mi></math>");
+        test_prefs("ja", style, vec![("Verbosity", "Medium"), ("Impairment", "LearningDisability")], &expr, "ベクトル エー; 掛ける d")?;
+        let expr = format!("<math>{}</math>", ab.replace("B", "D"));
+        test_prefs("ja", style, vec![("Verbosity", "Medium"), ("Impairment", "LearningDisability")], &expr, "ベクトル エー d")?;
+        let expr = format!("<math><mo>∫</mo>{a}<mi>d</mi><mi>t</mi></math>");
+        test_prefs("ja", style, vec![("Verbosity", "Medium"), ("Impairment", "LearningDisability")], &expr, "インテグラル オブ ベクトル エー; d t")?;
+        test_prefs("ja", style, vec![("Verbosity", "Medium"), ("Impairment", "LearningDisability")], &expr.replace("∫", "∲"), "時計回り周回インテグラル オブ ベクトル エー; d t")?;
+        // after the integral, A times d times t doesn't have the same words as the vector AD times t
+        let after_integral = expr.replace("</math>", &format!("<mo>=</mo>{a}<mi>d</mi><mi>t</mi></math>"));
+        test_prefs("ja", style, vec![("Verbosity", "Medium"), ("Impairment", "LearningDisability")], &after_integral, "インテグラル オブ ベクトル エー; d t; イコール, ベクトル エー; 掛ける d t")?;
+        let dv_dt = "<mo>∫</mo><mfrac><mrow><mi>d</mi><mi>v</mi></mrow><mrow><mi>d</mi><mi>t</mi></mrow></mfrac>";
+        test_prefs("ja", style, vec![("Verbosity", "Medium"), ("Impairment", "LearningDisability")], &expr.replace("<mo>∫</mo>", dv_dt), "インテグラル オブ ディー v バイ ディー t, ベクトル エー; d t")?;
+        let integral = "<mrow intent='definite-integral($a,$b)'><msubsup><mo>∫</mo><mi arg='a'>p</mi><mi arg='b'>q</mi></msubsup></mrow>";
+        test_prefs("ja", style, vec![("Verbosity", "Medium"), ("Impairment", "LearningDisability")], &expr.replace("<mo>∫</mo>", integral), "インテグラル p から q まで, ベクトル エー; d t")?;
+    }
+    return Ok(());
+}
+
 /// Geometry has settled Japanese terms: 線分, 半直線, 弧, 点. The katakana
 /// transliterations of the English words are not used for these.
 #[test]

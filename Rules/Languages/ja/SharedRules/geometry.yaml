@@ -17,6 +17,16 @@
       - x: "*[1]"
       - x: "*[2]"
 
+# An arrow over two capital letters is inferred to be a ray, but in Japan it is the vector AB (Maeda and Suzuki 2002 read OA
+# with an arrow as ベクトル). If the author wrote the intent ray, it is still 半直線.
+- name: vector-with-two-letters   # audit-ignore: in Japan, this is how a vector is written
+  tag: ray
+  match: "count(*)=2 and @data-from-mathml='mover' and not(*[not(self::m:mi) or @arg])"
+  replace:
+  - T: "ベクトル"
+  - x: "*[1]"
+  - x: "*[2]"
+
 - name: geometry-ray
   tag: ray
   match: "count(*)=2"
@@ -33,6 +43,31 @@
       - T: "半直線"                      # phrase(the 'ray'A  B)
       - x: "*[1]"
       - x: "*[2]"
+
+# The vector A times B would have the same words as the vector AB. With LearningDisability, capital letters sound like small ones.
+- name: times-after-vector   # audit-ignore: tells the vector A times B from the vector AB
+  tag: mo
+  match:
+  - ".='\u2062' and not(ancestor-or-self::*[contains(@data-intent-property, ':literal:')]) and"
+  - "(preceding-sibling::*[1]/descendant-or-self::*[not(*)])[last()][self::m:mi and"
+  - "  (contains('ABCDEFGHIJKLMNOPQRSTUVWXYZ', substring(., 1, 1)) or $Impairment='LearningDisability' and contains('abcdefghijklmnopqrstuvwxyz', .))]/parent::m:vector[count(*)=1] and"
+  - "following-sibling::*[1]/descendant-or-self::*[not(*)][1][self::m:mi and not(parent::m:vector or parent::m:ray) and"
+  - "  (contains('ABCDEFGHIJKLMNOPQRSTUVWXYZ', substring(., 1, 1)) or $Impairment='LearningDisability' and contains('abcdefghijklmnopqrstuvwxyz', .)) and"
+  - "  not(.='d' and following::*[not(*)][1][.='\u2062'] and"   # the d of ∫ F dt
+  - "    ancestor-or-self::*/preceding-sibling::*[self::m:definite-integral or not(self::m:mrow) and (self::m:mo | *[1][self::m:mo])[contains('∫∬∭∮∯∰∱∲∳⨋⨌⨍⨎⨏⨐⨑⨒⨓⨔⨕⨖⨗⨘⨙⨚⨛⨜', .)]])]"
+  replace:
+  - T: "掛ける"
+
+# The same for the vector A before (B), which MathCAT takes for a function. Only Terse doesn't say オブ there.
+- name: of-after-vector   # audit-ignore: tells the vector A before (B) from the vector AB
+  tag: mo
+  match:
+  - ".='\u2061' and $Verbosity='Terse' and preceding-sibling::*[1][self::m:vector and count(*)=1]/*[1][self::m:mi and"
+  - "  (contains('ABCDEFGHIJKLMNOPQRSTUVWXYZ', substring(., 1, 1)) or $Impairment='LearningDisability' and contains('abcdefghijklmnopqrstuvwxyz', .))] and"
+  - "following-sibling::*[1]/descendant-or-self::*[not(*) and not(contains('([', .))][1][self::m:mi and not(parent::m:vector or parent::m:ray) and"
+  - "  (contains('ABCDEFGHIJKLMNOPQRSTUVWXYZ', substring(., 1, 1)) or $Impairment='LearningDisability' and contains('abcdefghijklmnopqrstuvwxyz', .))]"
+  replace:
+  - T: "オブ"
 
 - name: geometry-arc
   tag: arc
