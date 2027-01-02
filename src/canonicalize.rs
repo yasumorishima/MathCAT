@@ -423,6 +423,35 @@ fn confirm_likely_units(mathml: Element<'_>) {
 			mathml_element_children(el).first().is_some_and(|base| base.attribute_value("mathvariant").as_deref() == Some("normal"));
 	}
 
+	/// A capital letter that isn't marked as a unit by the author.
+	fn is_capital(el: Element<'_>) -> bool {
+		let text = if name(el) == "mi" {as_text(el)} else {""};
+		return text.len() == 1 && text.starts_with(|ch: char| ch.is_ascii_uppercase()) && !has_intent(el, ":unit");
+	}
+
+	/// One upright capital letter by itself is more likely a name (e.g., the points in A = B) than a unit.
+	fn is_lone_letter(children: &[Element<'_>]) -> bool {
+		return children.len() == 1 && is_capital(children[0]);
+	}
+
+	/// What is before the equals sign says that a unit follows: brackets around a quantity ([F] = N), or words.
+	fn is_about_units(el: Element<'_>) -> bool {
+		return name(el) == "mtext" ||
+			(name(el) == "mrow" && mathml_element_children(el).first().is_some_and(|open| name(*open) == "mo" && as_text(*open) == "["));
+	}
+
+	/// Two capital letters and a square with nothing between them are the square of a length (AB²), not ampere byte².
+	/// Other exponents (N A⁻²) and units with a space between them (H\,A²) are left alone.
+	fn is_squared_segment(children: &[Element<'_>]) -> bool {
+		if children.len() != 3 || name(children[1]) != "mo" || as_text(children[1]) != "\u{2062}" || name(children[2]) != "msup" {
+			return false;
+		}
+		let power = mathml_element_children(children[2]);
+		return is_capital(children[0]) && is_capital(power[0]) && name(power[1]) == "mn" && as_text(power[1]) == "2" &&
+			children[0].attribute("data-following-space-width").is_none() &&
+			children[2].attribute("data-previous-space-width").is_none() && power[0].attribute("data-previous-space-width").is_none();
+	}
+
 	fn is_equals_op(el: Element<'_>) -> bool {
 		return name(el) == "mo" && as_str!(as_text(el)) == "=";
 	}
@@ -457,7 +486,7 @@ fn confirm_likely_units(mathml: Element<'_>) {
 	}
 
 	fn is_unit_product_or_quotient_children(children: &[Element<'_>]) -> bool {
-		if children.is_empty() {
+		if children.is_empty() || is_squared_segment(children) {
 			return false;
 		}
 		if children.len() == 1 {
@@ -774,6 +803,7 @@ fn confirm_likely_units(mathml: Element<'_>) {
 		if let Some(eq_index) = children.iter().position(|c| is_equals_op(*c)) &&
 		   eq_index >= 1 &&
 		   eq_index + 1 < children.len() &&
+		   (!is_lone_letter(&children[eq_index + 1..]) || is_about_units(children[eq_index - 1])) &&
 		   is_unit_product_or_quotient_children(&children[eq_index + 1..]) {
 			for child in &children[eq_index + 1..] {
 				promote_likely_leaves_in(*child);
@@ -794,6 +824,7 @@ fn confirm_likely_units(mathml: Element<'_>) {
 			let n = lhs_children.len();
 			if n >= 3 &&
 			   name(lhs_children[n - 2]) == "mo" && matches!(as_str!(as_text(lhs_children[n - 2])), "\u{2061}" | "\u{2062}") &&
+			   !is_squared_segment(&lhs_children) &&
 			   !is_upright_with_prime(lhs_children[n - 3]) &&		// the B in A′B = 3 cm is a point
 			   is_unit_candidate_factor(lhs_children[n - 1]) {
 				promote_likely_leaves_in(lhs_children[n - 1]);

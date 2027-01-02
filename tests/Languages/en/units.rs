@@ -1037,3 +1037,18 @@ fn letter_with_prime_is_not_a_unit() -> Result<()> {
     test("en", "SimpleSpeak", expr, "3 amps")?;
     return Ok(());
 }
+
+/// Upright letters that are the names of points aren't units.
+#[test]
+fn points_are_not_units() -> Result<()> {
+    let expr = r#"<math><mi mathvariant="normal">A</mi><mo>=</mo><mi mathvariant="normal">B</mi></math>"#;
+    test("en", "SimpleSpeak", expr, "cap eigh is equal to cap b")?;
+    let expr = r#"<math><mi mathvariant="normal">A</mi><msup><mi mathvariant="normal">B</mi><mn>2</mn></msup><mo>+</mo><mi mathvariant="normal">B</mi><msup><mi mathvariant="normal">C</mi><mn>2</mn></msup><mo>=</mo><mi mathvariant="normal">A</mi><msup><mi mathvariant="normal">C</mi><mn>2</mn></msup></math>"#;
+    test("en", "SimpleSpeak", expr, "cap eigh cap b squared, plus cap b cap c squared; is equal to, cap eigh cap c squared")?;
+    // these are units
+    let expr = r#"<math><mo>[</mo><mi>F</mi><mo>]</mo><mo>=</mo><mi mathvariant="normal">N</mi></math>"#;
+    test("en", "SimpleSpeak", expr, "cap f is equal to newtons")?;
+    let expr = r#"<math><mi mathvariant="normal">N</mi><msup><mi mathvariant="normal">A</mi><mrow><mo>-</mo><mn>2</mn></mrow></msup></math>"#;
+    test("en", "SimpleSpeak", expr, "newton amps to the negative 2")?;
+    return Ok(());
+}
