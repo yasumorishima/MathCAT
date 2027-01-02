@@ -38,6 +38,29 @@
       then: [x: "*[3]", T: "階"]      # phrase(the second 'order' derivative)
   - T: "どう関数"      # phrase(the 'derivative')
 
+# \left. ... \right|_{x=0}: the script is on the whole expression, not on the bar. The square of it (msup) isn't a limit.
+- name: evaluated-at-right-bar-2   # audit-ignore: the same words as evaluated-at-2
+  tag: indexed-by
+  match: "count(*)=2 and *[1][self::m:mrow and count(*)=2 and *[2][self::m:mo and .='|'] and not(*[1][self::m:mo])] and not(parent::m:power[@data-from-mathml='msup'])"
+  replace:
+  - x: "*[1]/*[1]"
+  - pause: auto
+  - T: "次の点で評価"      # phrase(results were 'evaluated at' a given point)
+  - pause: auto
+  - x: "*[2]"
+
+- name: evaluated-at-right-bar-3   # audit-ignore: the same words as evaluated-at-3
+  tag: power
+  match: "count(*)=2 and @data-from-mathml='msubsup' and *[1][self::m:indexed-by and count(*)=2 and *[1][self::m:mrow and count(*)=2 and *[2][self::m:mo and .='|'] and not(*[1][self::m:mo])]]"
+  replace:
+  - x: "*[1]/*[1]/*[1]"
+  - pause: auto
+  - T: "次の点で評価"      # phrase(results were 'evaluated at' this point)
+  - pause: auto
+  - x: "*[2]"
+  - T: "マイナス 同じ式を次の点で評価"      # phrase(this result is 'minus the same expression evaluated at' an earlier point)
+  - x: "*[1]/*[2]"
+
 # Leibniz notation: dy/dx, d/dx y, ∂y/∂x, ∂/∂x y (and higher orders). The words are in "Phrases" in definitions.yaml.
 - include: "../../calculus.yaml"
 

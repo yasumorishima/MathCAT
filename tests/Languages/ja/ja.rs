@@ -3751,6 +3751,38 @@ fn leibniz_derivatives() -> Result<()> {
     return Ok(());
 }
 
+/// The script of an "evaluated at" bar is on the bar alone (bar) or on the whole expression, as for \left. \right|. Both are read the same way.
+#[test]
+fn evaluated_at_right_bar() -> Result<()> {
+    let bar = "<math><mrow><mfrac><mrow><mi>d</mi><mi>y</mi></mrow><mrow><mi>d</mi><mi>x</mi></mrow></mfrac></mrow><msub><mo>|</mo><mrow><mi>x</mi><mo>=</mo><mn>0</mn></mrow></msub></math>";
+    test_prefs("ja", "SimpleSpeak", vec![("Verbosity", "Medium")], bar, "ディー y バイ ディー x, 次の点で評価, x イコール 0")?;
+    test_prefs("ja", "ClearSpeak", vec![("Verbosity", "Medium")], bar, "ディー y バイ ディー x, 次の点で評価, x イコール 0")?;
+    let derivative = "<math><msub><mrow><mo fence='true'></mo><mfrac><mrow><mi>d</mi><mi>y</mi></mrow><mrow><mi>d</mi><mi>x</mi></mrow></mfrac><mo fence='true'>|</mo></mrow><mrow><mi>x</mi><mo>=</mo><mn>0</mn></mrow></msub></math>";
+    test_prefs("ja", "SimpleSpeak", vec![("Verbosity", "Medium")], derivative, "ディー y バイ ディー x, 次の点で評価, x イコール 0")?;
+    test_prefs("ja", "ClearSpeak", vec![("Verbosity", "Medium")], derivative, "ディー y バイ ディー x, 次の点で評価, x イコール 0")?;
+    let bar_limits = "<math><mrow><mi>f</mi><mo>(</mo><mi>x</mi><mo>)</mo></mrow><msubsup><mo>|</mo><mi>a</mi><mi>b</mi></msubsup></math>";
+    test_prefs("ja", "SimpleSpeak", vec![("Verbosity", "Medium")], bar_limits, "f オブ x, 次の点で評価 b マイナス 同じ式を次の点で評価 エー")?;
+    test_prefs("ja", "ClearSpeak", vec![("Verbosity", "Medium")], bar_limits, "f オブ x, 次の点で評価 b マイナス 同じ式を次の点で評価 エー")?;
+    let limits = "<math><msubsup><mrow><mo fence='true'></mo><mi>f</mi><mo>(</mo><mi>x</mi><mo>)</mo><mo fence='true'>|</mo></mrow><mi>a</mi><mi>b</mi></msubsup></math>";
+    test_prefs("ja", "SimpleSpeak", vec![("Verbosity", "Medium")], limits, "f オブ x, 次の点で評価 b マイナス 同じ式を次の点で評価 エー")?;
+    test_prefs("ja", "ClearSpeak", vec![("Verbosity", "Medium")], limits, "f オブ x, 次の点で評価 b マイナス 同じ式を次の点で評価 エー")?;
+    let squared = "<math><msup><mrow><mo>(</mo><msub><mrow><mo></mo><mfrac><mrow><mi>d</mi><mi>y</mi></mrow><mrow><mi>d</mi><mi>x</mi></mrow></mfrac><mo>|</mo></mrow><mrow><mi>x</mi><mo>=</mo><mn>0</mn></mrow></msub><mo>)</mo></mrow><mn>2</mn></msup></math>";
+    test_prefs("ja", "SimpleSpeak", vec![("Verbosity", "Medium")], squared, "丸カッコ; ディー y バイ ディー x, 次の点で評価, x イコール 0; 丸カッコ閉じ の 2 乗")?;
+    test_prefs("ja", "ClearSpeak", vec![("Verbosity", "Medium")], squared, "丸カッコ; ディー y バイ ディー x, 次の点で評価, x イコール 0; 丸カッコ閉じ の 2 乗")?;
+    // An msup around it is a square, not the upper limit.
+    let squared_without_parentheses = "<math><msup><msub><mrow><mo fence='true'></mo><mi>f</mi><mo>(</mo><mi>x</mi><mo>)</mo><mo fence='true'>|</mo></mrow><mrow><mi>x</mi><mo>=</mo><mn>0</mn></mrow></msub><mn>2</mn></msup></math>";
+    test_prefs("ja", "SimpleSpeak", vec![("Verbosity", "Medium")], squared_without_parentheses, "f オブ x, 縦線 下付き x イコール 0 下付き終了 の 2 乗")?;
+    test_prefs("ja", "ClearSpeak", vec![("Verbosity", "Medium")], squared_without_parentheses, "f オブ x, 縦線 下付き x イコール 0 下付き終了 の 2 乗")?;
+    // These bars belong to an absolute value and to a bra.
+    let absolute = "<math><msub><mrow><mo>|</mo><mi>x</mi><mo>|</mo></mrow><mn>0</mn></msub></math>";
+    test_prefs("ja", "SimpleSpeak", vec![("Verbosity", "Medium")], absolute, "絶対値 x 下付き 0")?;
+    test_prefs("ja", "ClearSpeak", vec![("Verbosity", "Medium")], absolute, "絶対値 x, 下付き 0")?;
+    let bra = "<math><msub><mrow><mo>⟨</mo><mi>ψ</mi><mo>|</mo></mrow><mn>0</mn></msub></math>";
+    test_prefs("ja", "SimpleSpeak", vec![("Verbosity", "Medium")], bra, "山カッコ プサイ 縦線 下付き 0")?;
+    test_prefs("ja", "ClearSpeak", vec![("Verbosity", "Medium")], bra, "山カッコ プサイ 縦線 下付き 0")?;
+    return Ok(());
+}
+
 /// The words for derivatives depend on the verbosity.
 #[test]
 fn leibniz_derivative_verbosity() -> Result<()> {
