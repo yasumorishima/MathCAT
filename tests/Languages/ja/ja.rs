@@ -3728,6 +3728,55 @@ fn menclose_top_and_bottom_lines() -> Result<()> {
     return Ok(());
 }
 
+/// The boundary ∂D isn't a derivative. ∂ before a capital letter is 境界 only where the notation shows that it is a set.
+#[test]
+fn boundary_of_a_set() -> Result<()> {
+    let element = "<math><mi>x</mi><mo>∈</mo><mo>∂</mo><mi>D</mi></math>";
+    test_prefs("ja", "SimpleSpeak", vec![("Verbosity", "Medium")], element, "x 要素オブ, 境界 おおもじ d")?;
+    test_prefs("ja", "ClearSpeak", vec![("Verbosity", "Medium")], element, "x げんオブ, 境界 おおもじ d")?;
+    let integral = "<math><msub><mo>∫</mo><mrow><mo>∂</mo><mi>D</mi></mrow></msub><mi>f</mi><mi>d</mi><mi>s</mi></math>";
+    test_prefs("ja", "SimpleSpeak", vec![("Verbosity", "Medium")], integral, "インテグラル 境界 おおもじ d にわたる オブ; f d s")?;
+    test_prefs("ja", "ClearSpeak", vec![("Verbosity", "Medium")], integral, "インテグラル 境界 おおもじ d にわたる オブ; f d s")?;
+    let union = "<math><mi>D</mi><mo>∪</mo><mo>∂</mo><mi>D</mi></math>";
+    test_prefs("ja", "SimpleSpeak", vec![("Verbosity", "Medium")], union, "おおもじ d ユニオン, 境界 おおもじ d")?;
+    test_prefs("ja", "ClearSpeak", vec![("Verbosity", "Medium")], union, "おおもじ d ユニオン, 境界 おおもじ d")?;
+    let empty = "<math><mo>∂</mo><mi>D</mi><mo>=</mo><mi>∅</mi></math>";
+    test_prefs("ja", "SimpleSpeak", vec![("Verbosity", "Medium")], empty, "境界 おおもじ d, イコール くう集合")?;
+    test_prefs("ja", "ClearSpeak", vec![("Verbosity", "Medium")], empty, "境界 おおもじ d, イコール くう集合")?;
+    test_prefs("ja", "SimpleSpeak", vec![("Verbosity", "Terse")], element, "x 要素オブ, 境界 おおもじ d")?;
+    // An italic capital can also be a character of its own.
+    let italic = "<math><mi>x</mi><mo>∈</mo><mo>∂</mo><mi>𝛺</mi></math>";
+    test_prefs("ja", "SimpleSpeak", vec![("Verbosity", "Medium")], italic, "x 要素オブ, 境界 おおもじ オメガ")?;
+    test_prefs("ja", "ClearSpeak", vec![("Verbosity", "Medium")], italic, "x げんオブ, 境界 おおもじ オメガ")?;
+    // The set symbol has to be in the same part of a fraction: ∩ is, but ∈ before ∂U/∂T isn't.
+    let ratio = "<math><mfrac><mrow><mi>μ</mi><mo>(</mo><mi>A</mi><mo>∩</mo><mo>∂</mo><mi>D</mi><mo>)</mo></mrow><mrow><mi>μ</mi><mo>(</mo><mi>A</mi><mo>)</mo></mrow></mfrac></math>";
+    test_prefs("ja", "SimpleSpeak", vec![("Verbosity", "Medium")], ratio, "分数, ミュー; 丸カッコ; おおもじ エー, 交わり 境界 おおもじ d; 丸カッコ閉じ, オーバー, ミュー オブ おおもじ エー, 分数終了")?;
+    test_prefs("ja", "ClearSpeak", vec![("Verbosity", "Medium")], ratio, "分数; ミュー; 丸カッコ; おおもじ エー, 交わり 境界 おおもじ d; 丸カッコ閉じ; オーバー ミュー オブ おおもじ エー")?;
+    let before_derivative = "<math><mi>x</mi><mo>∈</mo><mfrac><mrow><mo>∂</mo><mi>U</mi></mrow><mrow><mo>∂</mo><mi>T</mi></mrow></mfrac></math>";
+    test_prefs("ja", "SimpleSpeak", vec![("Verbosity", "Medium")], before_derivative, "x 要素オブ, 偏微分 おおもじ u バイ 偏微分 おおもじ t")?;
+    test_prefs("ja", "ClearSpeak", vec![("Verbosity", "Medium")], before_derivative, "x げんオブ, 偏微分 おおもじ u バイ 偏微分 おおもじ t")?;
+    // ∂D alone looks the same as the ∂U of a derivative, and ∂F can be the subdifferential or the derivative of a function.
+    let alone = "<math><mo>∂</mo><mi>D</mi></math>";
+    test_prefs("ja", "SimpleSpeak", vec![("Verbosity", "Medium")], alone, "偏微分 おおもじ d")?;
+    test_prefs("ja", "ClearSpeak", vec![("Verbosity", "Medium")], alone, "偏微分 おおもじ d")?;
+    let derivative = "<math><mfrac><mrow><mo>∂</mo><mi>U</mi></mrow><mrow><mo>∂</mo><mi>T</mi></mrow></mfrac></math>";
+    test_prefs("ja", "SimpleSpeak", vec![("Verbosity", "Medium")], derivative, "偏微分 おおもじ u バイ 偏微分 おおもじ t")?;
+    test_prefs("ja", "ClearSpeak", vec![("Verbosity", "Medium")], derivative, "偏微分 おおもじ u バイ 偏微分 おおもじ t")?;
+    let small = "<math><mi>x</mi><mo>∈</mo><mo>∂</mo><mi>f</mi></math>";
+    test_prefs("ja", "SimpleSpeak", vec![("Verbosity", "Medium")], small, "x 要素オブ 偏微分 f")?;
+    test_prefs("ja", "ClearSpeak", vec![("Verbosity", "Medium")], small, "x げんオブ 偏微分 f")?;
+    let subdifferential = "<math><mn>0</mn><mo>∈</mo><mo>∂</mo><mi>F</mi><mo>(</mo><mi>x</mi><mo>)</mo></math>";
+    test_prefs("ja", "SimpleSpeak", vec![("Verbosity", "Medium")], subdifferential, "0 要素オブ, 偏微分, おおもじ f オブ x")?;
+    test_prefs("ja", "ClearSpeak", vec![("Verbosity", "Medium")], subdifferential, "0 げんオブ, 偏微分, おおもじ f オブ x")?;
+    let function = "<math><mo>∂</mo><mi>F</mi><mo>∈</mo><msup><mi>L</mi><mn>2</mn></msup></math>";
+    test_prefs("ja", "SimpleSpeak", vec![("Verbosity", "Medium")], function, "偏微分 おおもじ f, 要素オブ, おおもじ l の 2 乗")?;
+    test_prefs("ja", "ClearSpeak", vec![("Verbosity", "Medium")], function, "偏微分 おおもじ f, げんオブ, おおもじ l の 2 乗")?;
+    let prescript = "<math><mmultiscripts><mi>H</mi><mprescripts/><mrow><mo>∂</mo><mi>D</mi></mrow><none/></mmultiscripts></math>";
+    test_prefs("ja", "SimpleSpeak", vec![("Verbosity", "Medium")], prescript, "おおもじ h 前置きの下付き 偏微分 おおもじ d")?;
+    test_prefs("ja", "ClearSpeak", vec![("Verbosity", "Medium")], prescript, "おおもじ h 前置きの下付き 偏微分 おおもじ d")?;
+    return Ok(());
+}
+
 /// dy/dx, d/dx y, and the same with "∂" are derivatives. The words are in "Phrases" in definitions.yaml.
 /// With a "+" after the fraction, there is nothing to differentiate, so it is just a fraction.
 #[test]
