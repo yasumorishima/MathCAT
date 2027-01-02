@@ -3744,6 +3744,9 @@ fn vector_zero_or_with_script() -> Result<()> {
     let sum = "<math><mover><mrow><mi>a</mi><mo>+</mo><mi>b</mi></mrow><mo>→</mo></mover></math>";
     test_prefs("ja", "SimpleSpeak", vec![("Verbosity", "Medium")], sum, "式 エー プラス b 上に 右向き矢印 付き")?;
     test_prefs("ja", "ClearSpeak", vec![("Verbosity", "Medium")], sum, "式 エー プラス b 上に 右向き矢印 付き")?;
+    let dagger = "<math><mover><mrow><msup><mi>a</mi><mo>†</mo></msup></mrow><mo>→</mo></mover></math>";
+    test_prefs("ja", "SimpleSpeak", vec![("Verbosity", "Medium")], dagger, "式 エー ダガー, 上に 右向き矢印 付き")?;
+    test_prefs("ja", "ClearSpeak", vec![("Verbosity", "Medium")], dagger, "式 エー ダガー, 上に 右向き矢印 付き")?;
     let literal_0 = "<math><mover intent=':literal'><mn>0</mn><mo>→</mo></mover></math>";
     test_prefs("ja", "SimpleSpeak", vec![("Verbosity", "Medium")], literal_0, "0 上に 右向き矢印 付き")?;
     test_prefs("ja", "ClearSpeak", vec![("Verbosity", "Medium")], literal_0, "0 上に 右向き矢印 付き")?;

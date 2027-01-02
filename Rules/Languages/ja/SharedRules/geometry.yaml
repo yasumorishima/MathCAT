@@ -51,7 +51,7 @@
   match:
   - "not(ancestor-or-self::*[contains(@data-intent-property, ':literal:')]) and *[2][.='→' or .='⇀' or .='⃗'] and"
   - "*[1][self::m:mn[.='0'] or *[1][self::m:mi and string-length(.)=1] and"
-  - "  (self::m:indexed-by and count(*)=2 or self::m:msub or self::m:msup[not(translate(*[2], '′″‴', ''))] or self::m:skip-super)]"
+  - "  (self::m:indexed-by and count(*)=2 or self::m:msub or (self::m:msup or self::m:skip-super) and not(translate(*[last()], '′″‴⁗', '')))]"
   replace:
   - T: "ベクトル"      # phrase(the 'vector' v)
   - x: "*[1]"
