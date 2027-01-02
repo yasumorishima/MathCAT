@@ -126,10 +126,10 @@
 
 # rules on scripted vertical bars ('evaluated at')
 # A letter alone or an interval can be a set (f restricted to A) or a variable that is held constant (∂f/∂x with y constant).
-# Only an evaluate that MathCAT inferred has :infix:. If the author wrote the intent evaluate, it is still 次の点で評価.
+# An evaluate that MathCAT inferred has :infix: and no arg. If the author wrote the intent evaluate, it is still 次の点で評価.
 - name: bar-with-subscript   # audit-ignore: "evaluated at" would be wrong for a restriction
   tag: evaluate
-  match: "count(*)=2 and contains(@data-intent-property, ':infix:') and not(*[2][descendant-or-self::m:mn and not(descendant-or-self::*[self::m:mi or self::m:mtext or self::m:set or contains(name(.), 'interval') or self::m:mo[contains('[]{}<>≤≥', .)]]) or descendant::m:mo[.='=']])"
+  match: "count(*)=2 and contains(@data-intent-property, ':infix:') and not(*[@arg]) and not(*[2][descendant-or-self::m:mn and not(descendant-or-self::*[self::m:mi or self::m:mtext or self::m:set or self::m:number-sets or contains(name(.), 'interval') or self::m:mo[contains('[]{}<>≤≥', .)]]) or descendant::m:mo[.='=']])"
   replace:
   - x: "*[1]"
   - pause: auto

@@ -3793,10 +3793,16 @@ fn evaluated_at_right_bar() -> Result<()> {
     let restricted_to_interval = "<math><msub><mrow><mo></mo><mi>f</mi><mo>|</mo></mrow><mrow><mo>[</mo><mn>0</mn><mo>,</mo><mn>1</mn><mo>]</mo></mrow></msub></math>";
     test_prefs("ja", "SimpleSpeak", vec![("Verbosity", "Medium")], restricted_to_interval, "f 縦線 下付き 閉区間 0 から 1 まで 下付き終了")?;
     test_prefs("ja", "ClearSpeak", vec![("Verbosity", "Medium")], restricted_to_interval, "f 縦線 下付き, 区間 0 から 1 まで, 0 を含み 1 を含む 下付き終了")?;
+    let restricted_to_plane = "<math><msub><mrow><mo></mo><mi>f</mi><mo>|</mo></mrow><mrow><msup><mi>ℝ</mi><mn>2</mn></msup></mrow></msub></math>";
+    test_prefs("ja", "SimpleSpeak", vec![("Verbosity", "Medium")], restricted_to_plane, "f 縦線 下付き アール 2 下付き終了")?;
+    test_prefs("ja", "ClearSpeak", vec![("Verbosity", "Medium")], restricted_to_plane, "f 縦線 下付き アール 2 下付き終了")?;
     // The author says that it is a value.
     let evaluate_intent = "<math><mrow intent='evaluate($a,$b)'><mi arg='a'>f</mi><msub><mo>|</mo><mi arg='b'>A</mi></msub></mrow></math>";
     test_prefs("ja", "SimpleSpeak", vec![("Verbosity", "Medium")], evaluate_intent, "f 次の点で評価, おおもじ エー")?;
     test_prefs("ja", "ClearSpeak", vec![("Verbosity", "Medium")], evaluate_intent, "f 次の点で評価, おおもじ エー")?;
+    let evaluate_infix_intent = "<math><mrow intent='evaluate:infix($a,$b)'><mi arg='a'>f</mi><msub><mo>|</mo><mi arg='b'>A</mi></msub></mrow></math>";
+    test_prefs("ja", "SimpleSpeak", vec![("Verbosity", "Medium")], evaluate_infix_intent, "f 次の点で評価, おおもじ エー")?;
+    test_prefs("ja", "ClearSpeak", vec![("Verbosity", "Medium")], evaluate_infix_intent, "f 次の点で評価, おおもじ エー")?;
     // A negative number is a point too.
     let negative = "<math><msub><mrow><mo></mo><mfrac><mrow><mo>∂</mo><mi>f</mi></mrow><mrow><mo>∂</mo><mi>x</mi></mrow></mfrac><mo>|</mo></mrow><mrow><mo>-</mo><mn>1</mn></mrow></msub></math>";
     test_prefs("ja", "SimpleSpeak", vec![("Verbosity", "Medium")], negative, "偏微分 f バイ 偏微分 x, 次の点で評価, マイナス 1")?;
