@@ -453,6 +453,18 @@ fn without_prefix_other() -> Result<()> {
 }
 
 #[test]
+fn katex_units_with_element_symbols() -> Result<()> {
+    // KaTeX writes each letter as an mi; some of them are also an element ("Pa" is protactinium)
+    let expr = r#"<math><semantics><mrow><mn>5</mn><mtext> </mtext><mrow><mi mathvariant="normal">P</mi><mi mathvariant="normal">a</mi></mrow></mrow><annotation encoding="application/x-tex">5\,\mathrm{Pa}</annotation></semantics></math>"#;
+    test("en", "SimpleSpeak", expr, "5 pascals")?;
+    let expr = r#"<math><semantics><mrow><mn>5</mn><mtext> </mtext><mrow><mi mathvariant="normal">h</mi><mi mathvariant="normal">P</mi><mi mathvariant="normal">a</mi></mrow></mrow><annotation encoding="application/x-tex">5\,\mathrm{hPa}</annotation></semantics></math>"#;
+    test("en", "SimpleSpeak", expr, "5 hecto-pascals")?;
+    let expr = r#"<math><semantics><mrow><mn>5</mn><mtext> </mtext><mrow><mi mathvariant="normal">M</mi><mi mathvariant="normal">e</mi><mi mathvariant="normal">V</mi></mrow></mrow><annotation encoding="application/x-tex">5\,\mathrm{MeV}</annotation></semantics></math>"#;
+    test("en", "SimpleSpeak", expr, "5 mega-electronvolts")?;
+    return Ok(());
+}
+
+#[test]
 fn without_prefix_powers_of_2() -> Result<()> {
     let expr = r#"<math>
         <mn>1</mn><mi intent=":unit">Kib</mi><mo>,</mo><mn>2</mn><mi intent=":unit">Kib</mi><mo>,</mo>

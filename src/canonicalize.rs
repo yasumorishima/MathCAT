@@ -2586,6 +2586,15 @@ impl CanonicalizeContext {
 			},
 			_  => {
 				let children = mathml.children();
+				// this must be done before the children are cleaned: that merges letters into chemical elements (e.g., the "Pa" in "MPa")
+				if element_name == "mrow" && self.converter.get() == ConversionSoftware::KaTeX &&
+				   let Some(word) = CanonicalizeContext::katex_mathrm_word(&children) {
+					set_mathml_name(mathml, "mi");
+					mathml.clear_children();
+					mathml.set_text(&word);
+					mathml.set_attribute_value(CHANGED_ATTR, "was-katex-mathrm");
+					return self.clean_mathml(mathml);
+				}
 				if element_name == "mrow" {
 					// handle special cases of empty mrows and mrows which just one element
 					if children.is_empty() && mathml.attribute(INTENT_ATTR).is_none() {
@@ -2697,15 +2706,6 @@ impl CanonicalizeContext {
 				// could have deleted children so only one child remains -- need to lift it
 				if element_name == "mrow" && children.len() == 1 && CanonicalizeContext::is_ok_to_merge_mrow_child(mathml) {
 					return Some(CanonicalizeContext::lift_single_child(mathml, as_element(children[0])));  // child has already been cleaned, so we can return
-				}
-
-				if element_name == "mrow" && self.converter.get() == ConversionSoftware::KaTeX &&
-				   let Some(word) = CanonicalizeContext::katex_mathrm_word(&children) {
-					set_mathml_name(mathml, "mi");
-					mathml.clear_children();
-					mathml.set_text(&word);
-					mathml.set_attribute_value(CHANGED_ATTR, "was-katex-mathrm");
-					return self.clean_mathml(mathml);
 				}
 
 				if element_name == "mrow" && convert_abbreviation_mrow(mathml, &children) {
@@ -13582,6 +13582,17 @@ mod canonicalize_tests {
 				<mo>=</mo><mn>2</mn></mrow><annotation encoding="application/x-tex">\mathrm{SD}=2</annotation></semantics></math>"#;
 		let target_str = "<math><mrow><mi>SD</mi><mo>=</mo><mn>2</mn></mrow></math>";
 		are_strs_canonically_equal_result(test_str, target_str, &["data-changed", "data-annotation-application_slash_x-tex"])
+	}
+
+	#[test]
+	fn katex_mathrm_word_with_element() -> Result<()> {
+		// "P" and "a" are also the element protactinium: that must not keep "5\,\mathrm{MPa}" from being one word (a unit).
+		let test_str = r#"<math><semantics><mrow><mn>5</mn><mtext> </mtext><mrow><mi mathvariant="normal">M</mi><mi mathvariant="normal">P</mi><mi mathvariant="normal">a</mi></mrow></mrow>
+			<annotation encoding="application/x-tex">5\,\mathrm{MPa}</annotation></semantics></math>"#;
+		crate::interface::set_rules_dir(crate::abs_rules_dir_path())?;
+		let mathml = crate::interface::set_mathml(test_str)?;
+		assert!(mathml.contains(">MPa</mi>"), "MPa isn't one word: {mathml}");
+		return Ok(());
 	}
 
 	#[test]
