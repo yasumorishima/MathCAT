@@ -3751,6 +3751,72 @@ fn leibniz_derivatives() -> Result<()> {
     return Ok(());
 }
 
+/// The script of an "evaluated at" bar is on the bar alone (bar) or on the whole expression, as for \left. \right|. Both are read
+/// the same way: 次の点で評価 when the script is only numbers or has "=", or when there are two limits, and 縦線 下付き otherwise.
+#[test]
+fn evaluated_at_right_bar() -> Result<()> {
+    let bar = "<math><mrow><mfrac><mrow><mi>d</mi><mi>y</mi></mrow><mrow><mi>d</mi><mi>x</mi></mrow></mfrac></mrow><msub><mo>|</mo><mrow><mi>x</mi><mo>=</mo><mn>0</mn></mrow></msub></math>";
+    test_prefs("ja", "SimpleSpeak", vec![("Verbosity", "Medium")], bar, "ディー y バイ ディー x, 次の点で評価, x イコール 0")?;
+    test_prefs("ja", "ClearSpeak", vec![("Verbosity", "Medium")], bar, "ディー y バイ ディー x, 次の点で評価, x イコール 0")?;
+    let derivative = "<math><msub><mrow><mo fence='true'></mo><mfrac><mrow><mi>d</mi><mi>y</mi></mrow><mrow><mi>d</mi><mi>x</mi></mrow></mfrac><mo fence='true'>|</mo></mrow><mrow><mi>x</mi><mo>=</mo><mn>0</mn></mrow></msub></math>";
+    test_prefs("ja", "SimpleSpeak", vec![("Verbosity", "Medium")], derivative, "ディー y バイ ディー x, 次の点で評価, x イコール 0")?;
+    test_prefs("ja", "ClearSpeak", vec![("Verbosity", "Medium")], derivative, "ディー y バイ ディー x, 次の点で評価, x イコール 0")?;
+    let bar_limits = "<math><mrow><mi>f</mi><mo>(</mo><mi>x</mi><mo>)</mo></mrow><msubsup><mo>|</mo><mi>a</mi><mi>b</mi></msubsup></math>";
+    test_prefs("ja", "SimpleSpeak", vec![("Verbosity", "Medium")], bar_limits, "f オブ x, 次の点で評価 b マイナス 同じ式を次の点で評価 エー")?;
+    test_prefs("ja", "ClearSpeak", vec![("Verbosity", "Medium")], bar_limits, "f オブ x, 次の点で評価 b マイナス 同じ式を次の点で評価 エー")?;
+    let limits = "<math><msubsup><mrow><mo fence='true'></mo><mi>f</mi><mo>(</mo><mi>x</mi><mo>)</mo><mo fence='true'>|</mo></mrow><mi>a</mi><mi>b</mi></msubsup></math>";
+    test_prefs("ja", "SimpleSpeak", vec![("Verbosity", "Medium")], limits, "f オブ x, 次の点で評価 b マイナス 同じ式を次の点で評価 エー")?;
+    test_prefs("ja", "ClearSpeak", vec![("Verbosity", "Medium")], limits, "f オブ x, 次の点で評価 b マイナス 同じ式を次の点で評価 エー")?;
+    let squared = "<math><msup><mrow><mo>(</mo><msub><mrow><mo></mo><mfrac><mrow><mi>d</mi><mi>y</mi></mrow><mrow><mi>d</mi><mi>x</mi></mrow></mfrac><mo>|</mo></mrow><mrow><mi>x</mi><mo>=</mo><mn>0</mn></mrow></msub><mo>)</mo></mrow><mn>2</mn></msup></math>";
+    test_prefs("ja", "SimpleSpeak", vec![("Verbosity", "Medium")], squared, "丸カッコ; ディー y バイ ディー x, 次の点で評価, x イコール 0; 丸カッコ閉じ の 2 乗")?;
+    test_prefs("ja", "ClearSpeak", vec![("Verbosity", "Medium")], squared, "丸カッコ; ディー y バイ ディー x, 次の点で評価, x イコール 0; 丸カッコ閉じ の 2 乗")?;
+    // An msup around it is a square, not the upper limit.
+    let squared_without_parentheses = "<math><msup><msub><mrow><mo fence='true'></mo><mi>f</mi><mo>(</mo><mi>x</mi><mo>)</mo><mo fence='true'>|</mo></mrow><mrow><mi>x</mi><mo>=</mo><mn>0</mn></mrow></msub><mn>2</mn></msup></math>";
+    test_prefs("ja", "SimpleSpeak", vec![("Verbosity", "Medium")], squared_without_parentheses, "f オブ x, 縦線 下付き x イコール 0 下付き終了 の 2 乗")?;
+    test_prefs("ja", "ClearSpeak", vec![("Verbosity", "Medium")], squared_without_parentheses, "f オブ x, 縦線 下付き x イコール 0 下付き終了 の 2 乗")?;
+    // ∂f/∂x with y held constant, and f restricted to the set A, aren't values at a point.
+    let held_constant = "<math><msub><mrow><mo></mo><mfrac><mrow><mo>∂</mo><mi>f</mi></mrow><mrow><mo>∂</mo><mi>x</mi></mrow></mfrac><mo>|</mo></mrow><mrow><mi>y</mi></mrow></msub></math>";
+    test_prefs("ja", "SimpleSpeak", vec![("Verbosity", "Medium")], held_constant, "偏微分 f バイ 偏微分 x, 縦線 下付き y")?;
+    test_prefs("ja", "ClearSpeak", vec![("Verbosity", "Medium")], held_constant, "偏微分 f バイ 偏微分 x, 縦線 下付き y")?;
+    let restricted = "<math><msub><mrow><mo></mo><mi>f</mi><mo>|</mo></mrow><mrow><mi>A</mi></mrow></msub></math>";
+    test_prefs("ja", "SimpleSpeak", vec![("Verbosity", "Medium")], restricted, "f 縦線 下付き おおもじ エー")?;
+    test_prefs("ja", "ClearSpeak", vec![("Verbosity", "Medium")], restricted, "f 縦線 下付き おおもじ エー")?;
+    let bar_held_constant = "<math><mrow><mfrac><mrow><mo>∂</mo><mi>f</mi></mrow><mrow><mo>∂</mo><mi>x</mi></mrow></mfrac></mrow><msub><mo>|</mo><mrow><mi>y</mi></mrow></msub></math>";
+    test_prefs("ja", "SimpleSpeak", vec![("Verbosity", "Medium")], bar_held_constant, "偏微分 f バイ 偏微分 x, 縦線 下付き y")?;
+    test_prefs("ja", "ClearSpeak", vec![("Verbosity", "Medium")], bar_held_constant, "偏微分 f バイ 偏微分 x, 縦線 下付き y")?;
+    let bar_two_held_constant = "<math><mrow><mfrac><mrow><mo>∂</mo><mi>f</mi></mrow><mrow><mo>∂</mo><mi>x</mi></mrow></mfrac></mrow><msub><mo>|</mo><mrow><mi>T</mi><mo>,</mo><mi>p</mi></mrow></msub></math>";
+    test_prefs("ja", "SimpleSpeak", vec![("Verbosity", "Medium")], bar_two_held_constant, "偏微分 f バイ 偏微分 x, 縦線 下付き, おおもじ t コンマ, p 下付き終了")?;
+    test_prefs("ja", "ClearSpeak", vec![("Verbosity", "Medium")], bar_two_held_constant, "偏微分 f バイ 偏微分 x, 縦線 下付き, おおもじ t コンマ, p 下付き終了")?;
+    let bar_restricted = "<math><mrow><mi>f</mi></mrow><msub><mo>|</mo><mrow><mi>A</mi></mrow></msub></math>";
+    test_prefs("ja", "SimpleSpeak", vec![("Verbosity", "Medium")], bar_restricted, "f 縦線 下付き おおもじ エー")?;
+    test_prefs("ja", "ClearSpeak", vec![("Verbosity", "Medium")], bar_restricted, "f 縦線 下付き おおもじ エー")?;
+    let restricted_to_interval = "<math><msub><mrow><mo></mo><mi>f</mi><mo>|</mo></mrow><mrow><mo>[</mo><mn>0</mn><mo>,</mo><mn>1</mn><mo>]</mo></mrow></msub></math>";
+    test_prefs("ja", "SimpleSpeak", vec![("Verbosity", "Medium")], restricted_to_interval, "f 縦線 下付き 閉区間 0 から 1 まで 下付き終了")?;
+    test_prefs("ja", "ClearSpeak", vec![("Verbosity", "Medium")], restricted_to_interval, "f 縦線 下付き, 区間 0 から 1 まで, 0 を含み 1 を含む 下付き終了")?;
+    let restricted_to_plane = "<math><msub><mrow><mo></mo><mi>f</mi><mo>|</mo></mrow><mrow><msup><mi>ℝ</mi><mn>2</mn></msup></mrow></msub></math>";
+    test_prefs("ja", "SimpleSpeak", vec![("Verbosity", "Medium")], restricted_to_plane, "f 縦線 下付き アール 2 下付き終了")?;
+    test_prefs("ja", "ClearSpeak", vec![("Verbosity", "Medium")], restricted_to_plane, "f 縦線 下付き アール 2 下付き終了")?;
+    // The author says that it is a value.
+    let evaluate_intent = "<math><mrow intent='evaluate($a,$b)'><mi arg='a'>f</mi><msub><mo>|</mo><mi arg='b'>A</mi></msub></mrow></math>";
+    test_prefs("ja", "SimpleSpeak", vec![("Verbosity", "Medium")], evaluate_intent, "f 次の点で評価, おおもじ エー")?;
+    test_prefs("ja", "ClearSpeak", vec![("Verbosity", "Medium")], evaluate_intent, "f 次の点で評価, おおもじ エー")?;
+    let evaluate_infix_intent = "<math><mrow intent='evaluate:infix($a,$b)'><mi arg='a'>f</mi><msub><mo>|</mo><mi arg='b'>A</mi></msub></mrow></math>";
+    test_prefs("ja", "SimpleSpeak", vec![("Verbosity", "Medium")], evaluate_infix_intent, "f 次の点で評価, おおもじ エー")?;
+    test_prefs("ja", "ClearSpeak", vec![("Verbosity", "Medium")], evaluate_infix_intent, "f 次の点で評価, おおもじ エー")?;
+    // A negative number is a point too.
+    let negative = "<math><msub><mrow><mo></mo><mfrac><mrow><mo>∂</mo><mi>f</mi></mrow><mrow><mo>∂</mo><mi>x</mi></mrow></mfrac><mo>|</mo></mrow><mrow><mo>-</mo><mn>1</mn></mrow></msub></math>";
+    test_prefs("ja", "SimpleSpeak", vec![("Verbosity", "Medium")], negative, "偏微分 f バイ 偏微分 x, 次の点で評価, マイナス 1")?;
+    test_prefs("ja", "ClearSpeak", vec![("Verbosity", "Medium")], negative, "偏微分 f バイ 偏微分 x, 次の点で評価, マイナス 1")?;
+    // These bars belong to an absolute value and to a bra.
+    let absolute = "<math><msub><mrow><mo>|</mo><mi>x</mi><mo>|</mo></mrow><mn>0</mn></msub></math>";
+    test_prefs("ja", "SimpleSpeak", vec![("Verbosity", "Medium")], absolute, "絶対値 x 下付き 0")?;
+    test_prefs("ja", "ClearSpeak", vec![("Verbosity", "Medium")], absolute, "絶対値 x, 下付き 0")?;
+    let bra = "<math><msub><mrow><mo>⟨</mo><mi>ψ</mi><mo>|</mo></mrow><mn>0</mn></msub></math>";
+    test_prefs("ja", "SimpleSpeak", vec![("Verbosity", "Medium")], bra, "山カッコ プサイ 縦線 下付き 0")?;
+    test_prefs("ja", "ClearSpeak", vec![("Verbosity", "Medium")], bra, "山カッコ プサイ 縦線 下付き 0")?;
+    return Ok(());
+}
+
 /// The words for derivatives depend on the verbosity.
 #[test]
 fn leibniz_derivative_verbosity() -> Result<()> {
